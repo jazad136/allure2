@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2026 Qameta Software Inc
+ *  Copyright 2016-2024 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -15,42 +15,21 @@
  */
 package io.qameta.allure;
 
+import lombok.Data;
+import lombok.experimental.Accessors;
+
 import java.io.Serializable;
 
 /**
  * @author charlie (Dmitry Baev).
  */
+@Data
+@Accessors(chain = true)
 public class ReportInfo implements Serializable {
+
     private static final long serialVersionUID = 1L;
+
     private String allureVersion;
     private String reportUuid;
 
-    public String getAllureVersion() {
-        return this.allureVersion;
-    }
-
-    public String getReportUuid() {
-        return this.reportUuid;
-    }
-
-    /**
-     * @return {@code this}.
-     */
-    public ReportInfo setAllureVersion(final String allureVersion) {
-        this.allureVersion = allureVersion;
-        return this;
-    }
-
-    /**
-     * @return {@code this}.
-     */
-    public ReportInfo setReportUuid(final String reportUuid) {
-        this.reportUuid = reportUuid;
-        return this;
-    }
-
-    @Override
-    public String toString() {
-        return "ReportInfo(allureVersion=" + this.getAllureVersion() + ", reportUuid=" + this.getReportUuid() + ")";
-    }
 }
