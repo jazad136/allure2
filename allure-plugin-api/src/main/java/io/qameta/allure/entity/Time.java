@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2026 Jonathan Saddler
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -15,22 +15,14 @@
  */
 package io.qameta.allure.entity;
 
-import lombok.Data;
-import lombok.experimental.Accessors;
-
 import java.io.Serializable;
-
 import static java.util.Objects.isNull;
 
 /**
  * @author charlie (Dmitry Baev).
  */
-@Data
-@Accessors(chain = true)
 public class Time implements Serializable {
-
     private static final long serialVersionUID = 1L;
-
     protected Long start;
     protected Long stop;
     protected Long duration;
@@ -40,10 +32,43 @@ public class Time implements Serializable {
     }
 
     public static Time create(final Long start, final Long stop) {
-        return new Time()
-                .setStart(start)
-                .setStop(stop)
-                .setDuration(isNull(start) || isNull(stop) ? null : stop - start);
+        return new Time().setStart(start).setStop(stop).setDuration(isNull(start) || isNull(stop) ? null : stop - start);
     }
 
+
+    public Long getStart() {
+        return this.start;
+    }
+
+    public Long getStop() {
+        return this.stop;
+    }
+
+    public Long getDuration() {
+        return this.duration;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public Time setStart(final Long start) {
+        this.start = start;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public Time setStop(final Long stop) {
+        this.stop = stop;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public Time setDuration(final Long duration) {
+        this.duration = duration;
+        return this;
+    }
 }

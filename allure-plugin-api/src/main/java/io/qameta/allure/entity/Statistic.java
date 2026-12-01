@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2026 Jonathan Saddler
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -17,9 +17,6 @@ package io.qameta.allure.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.Data;
-import lombok.experimental.Accessors;
-
 import java.io.Serializable;
 import java.util.Comparator;
 import java.util.Objects;
@@ -27,12 +24,8 @@ import java.util.Objects;
 /**
  * @author charlie (Dmitry Baev).
  */
-@Data
-@Accessors(chain = true)
 public class Statistic implements Serializable {
-
     private static final long serialVersionUID = 1L;
-
     protected long failed;
     protected long broken;
     protected long skipped;
@@ -57,16 +50,16 @@ public class Statistic implements Serializable {
 
     public long get(final Status status) {
         switch (status) {
-            case FAILED:
-                return getFailed();
-            case BROKEN:
-                return getBroken();
-            case PASSED:
-                return getPassed();
-            case SKIPPED:
-                return getSkipped();
-            default:
-                return getUnknown();
+        case FAILED: 
+            return getFailed();
+        case BROKEN: 
+            return getBroken();
+        case PASSED: 
+            return getPassed();
+        case SKIPPED: 
+            return getSkipped();
+        default: 
+            return getUnknown();
         }
     }
 
@@ -92,21 +85,21 @@ public class Statistic implements Serializable {
             return;
         }
         switch (status) {
-            case FAILED:
-                setFailed(getFailed() + 1);
-                break;
-            case BROKEN:
-                setBroken(getBroken() + 1);
-                break;
-            case PASSED:
-                setPassed(getPassed() + 1);
-                break;
-            case SKIPPED:
-                setSkipped(getSkipped() + 1);
-                break;
-            default:
-                setUnknown(getUnknown() + 1);
-                break;
+        case FAILED: 
+            setFailed(getFailed() + 1);
+            break;
+        case BROKEN: 
+            setBroken(getBroken() + 1);
+            break;
+        case PASSED: 
+            setPassed(getPassed() + 1);
+            break;
+        case SKIPPED: 
+            setSkipped(getSkipped() + 1);
+            break;
+        default: 
+            setUnknown(getUnknown() + 1);
+            break;
         }
     }
 
@@ -122,10 +115,66 @@ public class Statistic implements Serializable {
     }
 
     public static Comparator<Statistic> comparator() {
-        return Comparator.comparing(Statistic::getFailed)
-                .thenComparing(Statistic::getBroken)
-                .thenComparing(Statistic::getPassed)
-                .thenComparing(Statistic::getSkipped)
-                .thenComparing(Statistic::getUnknown);
+        return Comparator.comparing(Statistic::getFailed).thenComparing(Statistic::getBroken).thenComparing(Statistic::getPassed).thenComparing(Statistic::getSkipped).thenComparing(Statistic::getUnknown);
+    }
+
+    public long getFailed() {
+        return this.failed;
+    }
+
+    public long getBroken() {
+        return this.broken;
+    }
+
+    public long getSkipped() {
+        return this.skipped;
+    }
+
+    public long getPassed() {
+        return this.passed;
+    }
+
+    public long getUnknown() {
+        return this.unknown;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public Statistic setFailed(final long failed) {
+        this.failed = failed;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public Statistic setBroken(final long broken) {
+        this.broken = broken;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public Statistic setSkipped(final long skipped) {
+        this.skipped = skipped;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public Statistic setPassed(final long passed) {
+        this.passed = passed;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public Statistic setUnknown(final long unknown) {
+        this.unknown = unknown;
+        return this;
     }
 }

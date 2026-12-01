@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2026 Jonathan Saddler
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -15,9 +15,6 @@
  */
 package io.qameta.allure.entity;
 
-import lombok.Data;
-import lombok.experimental.Accessors;
-
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,21 +22,110 @@ import java.util.List;
 /**
  * @author charlie (Dmitry Baev).
  */
-@Data
-@Accessors(chain = true)
 public class Step implements Serializable, Summarizable {
-
     private static final long serialVersionUID = 1L;
-
     protected String name;
     protected Time time = new Time();
-
     protected Status status;
     protected String statusMessage;
     protected String statusTrace;
-
     protected List<Step> steps = new ArrayList<>();
     protected List<Attachment> attachments = new ArrayList<>();
     protected List<Parameter> parameters = new ArrayList<>();
+    
+    public String getName() {
+        return this.name;
+    }
 
+    public Time getTime() {
+        return this.time;
+    }
+
+    public Status getStatus() {
+        return this.status;
+    }
+
+    public String getStatusMessage() {
+        return this.statusMessage;
+    }
+
+    public String getStatusTrace() {
+        return this.statusTrace;
+    }
+
+    public List<Step> getSteps() {
+        return this.steps;
+    }
+
+    public List<Attachment> getAttachments() {
+        return this.attachments;
+    }
+
+    public List<Parameter> getParameters() {
+        return this.parameters;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public Step setName(final String name) {
+        this.name = name;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public Step setTime(final Time time) {
+        this.time = time;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public Step setStatus(final Status status) {
+        this.status = status;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public Step setStatusMessage(final String statusMessage) {
+        this.statusMessage = statusMessage;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public Step setStatusTrace(final String statusTrace) {
+        this.statusTrace = statusTrace;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public Step setSteps(final List<Step> steps) {
+        this.steps = steps;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public Step setAttachments(final List<Attachment> attachments) {
+        this.attachments = attachments;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public Step setParameters(final List<Parameter> parameters) {
+        this.parameters = parameters;
+        return this;
+    }
 }
