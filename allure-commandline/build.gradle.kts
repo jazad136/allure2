@@ -42,7 +42,8 @@ val main = sourceSets.getByName("main")
 
 val startScripts by tasks.existing(CreateStartScripts::class) {
     applicationName = "allure"
-    classpath = files("src/lib/*", "src/lib/config")
+    // classpath = files("src/lib/*", "src/lib/config")
+    classpath = files(fileTree("src/lib/"){include("*")}, fileTree("src/lib/config"){include("*")})
     doLast {
         unixScript.writeText(unixScript.readText()
                 .replace(Regex("(?m)^APP_HOME="), "export APP_HOME=")
