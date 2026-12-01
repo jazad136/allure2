@@ -96,14 +96,13 @@ public class ReportWebPlugin implements Aggregator {
             LOGGER.error("Couldn't write index file", e);
         }
     }
-
+    @SuppressWarnings("PMD.ExceptionAsFlowControl")
     protected void writeStatic(final Path outputDirectory) {
         staticFiles.forEach(resourceName -> {
-            final InputStream resourceStream = Thread.currentThread().getContextClassLoader().getResourceAsStream(resourceName);
-            if (Objects.isNull(resourceStream)) {
-                throw new ReportGenerationException(String.format("Resource %s not found", resourceName));
-            }
-            try (InputStream is = resourceStream) {
+            try (InputStream is = Thread.currentThread().getContextClassLoader().getResourceAsStream(resourceName)) {
+                if (Objects.isNull(is)) {
+                    throw new ReportGenerationException(String.format("Resource %s not found", resourceName));
+                }
                 Files.copy(is, outputDirectory.resolve(resourceName), StandardCopyOption.REPLACE_EXISTING);
             } catch (IOException e) {
                 LOGGER.error("Couldn't unpack report static");

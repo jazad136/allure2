@@ -38,7 +38,7 @@ import java.util.stream.Collectors;
  */
 public class TagsPlugin implements Aggregator2 {
 
-    private static final Pattern LABEL_TAG = Pattern.compile("^@?allure\\.label\\.(?<name>.+)[:=](?<value>.+)$");
+    private static final Pattern LABEL_TAG = Pattern.compile("^@?allure\\.label\\.(?<name>.+)[:=](?<value>.+)");
 
     public static final String TAGS_BLOCK_NAME = "tags";
 

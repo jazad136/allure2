@@ -35,17 +35,13 @@ import io.qameta.allure.model.FixtureResult;
 import io.qameta.allure.model.StepResult;
 import io.qameta.allure.model.TestResult;
 import io.qameta.allure.model.TestResultContainer;
-import io.qameta.allure.util.HtmlSanitizerUtils;
-import org.apache.commons.codec.digest.DigestUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
-import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -58,12 +54,10 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
-import static io.qameta.allure.detect.WellKnownFileExtensionsUtils.getExtensionByMimeType;
 import static io.qameta.allure.entity.LabelName.RESULT_FORMAT;
 import static io.qameta.allure.model.Parameter.Mode.HIDDEN;
 import static io.qameta.allure.model.Parameter.Mode.MASKED;
@@ -82,6 +76,9 @@ import static java.util.Objects.nonNull;
  */
 @SuppressWarnings(
     {
+            "ClassDataAbstractionCoupling",
+            "ClassFanOutComplexity",
+            //        "PMD.ExcessiveImports",
             "PMD.TooManyMethods",
     }
 )
@@ -92,12 +89,6 @@ public class Allure2Plugin implements Reader {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(Allure2Plugin.class);
 
-    private static final String UNKNOWN_PARAMETER_VALUE = "#___unknown_value___#";
-
-    private static final String TEMPORARY_FILE_SUFFIX = ".tmp";
-
-    private static final Pattern ATTACHMENT_SOURCE_PATTERN = Pattern.compile("^[a-zA-Z0-9._-]{1,100}$");
-
     private static final Comparator<StageResult> BY_START = comparing(
             StageResult::getTime,
             nullsLast(comparing(Time::getStart, nullsLast(naturalOrder())))
@@ -105,30 +96,6 @@ public class Allure2Plugin implements Reader {
 
     private static final Comparator<Parameter> PARAMETER_COMPARATOR = comparing(Parameter::getName, nullsFirst(naturalOrder()))
             .thenComparing(Parameter::getValue, nullsFirst(naturalOrder()));
-
-    private static final Comparator<String> UTF8_COMPARATOR = (first, second) -> {
-        final byte[] firstBytes = first.getBytes(StandardCharsets.UTF_8);
-        final byte[] secondBytes = second.getBytes(StandardCharsets.UTF_8);
-        final int length = Math.min(firstBytes.length, secondBytes.length);
-        for (int index = 0; index < length; index++) {
-            final int comparison = Integer.compare(
-                    Byte.toUnsignedInt(firstBytes[index]),
-                    Byte.toUnsignedInt(secondBytes[index])
-            );
-            if (comparison != 0) {
-                return comparison;
-            }
-        }
-        return Integer.compare(firstBytes.length, secondBytes.length);
-    };
-
-    private static final Comparator<io.qameta.allure.model.Parameter> RETRY_PARAMETER_COMPARATOR = comparing(
-            io.qameta.allure.model.Parameter::getName,
-            UTF8_COMPARATOR
-    ).thenComparing(
-            parameter -> Objects.toString(parameter.getValue(), UNKNOWN_PARAMETER_VALUE),
-            UTF8_COMPARATOR
-    );
 
     private final ObjectMapper mapper = JsonMapper.builder()
             .enable(MapperFeature.USE_WRAPPER_NAME_AS_PROPERTY_NAME)
@@ -169,8 +136,6 @@ public class Allure2Plugin implements Reader {
                                 befores, afters
                         )
                 );
-
-        new Allure2GlobalsReader(mapper).readResults(visitor, resultsDirectory);
     }
 
     private static void sortByStart(final Map<String, List<StageResult>> befores) {
@@ -212,56 +177,20 @@ public class Allure2Plugin implements Reader {
                 }));
     }
 
-    static String getTestCaseHash(final TestResult result) {
-        final String identity = getTestCaseIdentity(result);
-        return Optional.ofNullable(identity)
-                .map(value -> DigestUtils.md5Hex(value.getBytes(StandardCharsets.UTF_8)))
-                .orElse(null);
-    }
-
-    static String getParametersHash(final TestResult result) {
-        final Set<io.qameta.allure.model.Parameter> parameters = Optional.ofNullable(result.getParameters())
-                .orElseGet(ArrayList::new)
-                .stream()
-                .filter(Objects::nonNull)
-                .filter(parameter -> nonNull(parameter.getName()))
-                .filter(parameter -> !parameter.getName().isEmpty())
-                .filter(parameter -> !Boolean.TRUE.equals(parameter.getExcluded()))
-                .collect(Collectors.toCollection(() -> new TreeSet<>(RETRY_PARAMETER_COMPARATOR)));
-        final String serializedParameters = parameters.stream()
-                .map(
-                        parameter -> parameter.getName()
-                                + ":"
-                                + Objects.toString(parameter.getValue(), UNKNOWN_PARAMETER_VALUE)
-                )
-                .collect(Collectors.joining(","));
-        return DigestUtils.md5Hex(serializedParameters.getBytes(StandardCharsets.UTF_8));
-    }
-
-    private static String getTestCaseIdentity(final TestResult result) {
-        return Stream.of(result.getTestCaseId(), result.getFullName())
-                .filter(Objects::nonNull)
-                .filter(value -> !value.isEmpty())
-                .findFirst()
-                .orElse(null);
-    }
-
     private void convert(final Supplier<String> uidGenerator,
                          final Path resultsDirectory,
                          final ResultsVisitor visitor,
                          final TestResult result,
                          final Map<String, List<StageResult>> befores,
                          final Map<String, List<StageResult>> afters) {
-        final io.qameta.allure.entity.TestResult dest = new io.qameta.allure.entity.TestResult()
-                .setTestCaseHash(getTestCaseHash(result))
-                .setParametersHash(getParametersHash(result))
-                .setLegacyHistoryId(result.getHistoryId())
-                .setUid(uidGenerator.get());
+        final io.qameta.allure.entity.TestResult dest = new io.qameta.allure.entity.TestResult();
+        dest.setUid(uidGenerator.get());
+        dest.setHistoryId(result.getHistoryId());
         dest.setFullName(result.getFullName());
         dest.setName(firstNonNull(result.getName(), result.getFullName(), "Unknown test"));
         dest.setTime(Time.create(result.getStart(), result.getStop()));
         dest.setDescription(result.getDescription());
-        dest.setDescriptionHtml(sanitizeDescriptionHtml(result.getDescriptionHtml()));
+        dest.setDescriptionHtml(result.getDescriptionHtml());
         dest.setStatus(convert(result.getStatus()));
         Optional.ofNullable(result.getStatusDetails()).ifPresent(details -> {
             dest.setStatusMessage(details.getMessage());
@@ -302,7 +231,7 @@ public class Allure2Plugin implements Reader {
                 .setStatus(convert(result.getStatus()))
                 .setSteps(convertList(result.getSteps(), step -> convert(source, visitor, step)))
                 .setDescription(result.getDescription())
-                .setDescriptionHtml(sanitizeDescriptionHtml(result.getDescriptionHtml()))
+                .setDescriptionHtml(result.getDescriptionHtml())
                 .setAttachments(convertList(result.getAttachments(), attach -> convert(source, visitor, attach)))
                 .setParameters(convertList(result.getParameters(), p -> !HIDDEN.equals(p.getMode()), this::convert));
         Optional.of(result)
@@ -338,34 +267,18 @@ public class Allure2Plugin implements Reader {
     private Attachment convert(final Path source,
                                final ResultsVisitor visitor,
                                final io.qameta.allure.model.Attachment attachment) {
-        final String attachmentSource = attachment.getSource();
-        if (!isValidAttachmentFileName(attachmentSource)) {
-            visitor.error("Invalid attachment source is provided: " + attachmentSource);
-            return new Attachment()
-                    .setType(attachment.getType())
-                    .setName(attachment.getName())
-                    .setSize(0L);
-        }
-        final Path normalizedSource = source.normalize();
-        final Path attachmentFile = normalizedSource.resolve(attachmentSource).normalize();
-
-        if (!attachmentSource.endsWith(TEMPORARY_FILE_SUFFIX)
-                && attachmentFile.startsWith(normalizedSource)
-                && Files.isRegularFile(attachmentFile, LinkOption.NOFOLLOW_LINKS)) {
+        final Path attachmentFile = source.resolve(attachment.getSource());
+        if (Files.isRegularFile(attachmentFile)) {
             final Attachment found = visitor.visitAttachmentFile(attachmentFile);
             if (nonNull(attachment.getType())) {
                 found.setType(attachment.getType());
-                final String ext = getExtensionByMimeType(attachment.getType());
-                if (!ext.isEmpty()) {
-                    found.setSource(found.getUid() + "." + ext);
-                }
             }
             if (nonNull(attachment.getName())) {
                 found.setName(attachment.getName());
             }
             return found;
         } else {
-            visitor.error("Could not find attachment " + attachmentSource + " in directory " + normalizedSource);
+            visitor.error("Could not find attachment " + attachment.getSource() + " in directory " + source);
             return new Attachment()
                     .setType(attachment.getType())
                     .setName(attachment.getName())
@@ -441,7 +354,7 @@ public class Allure2Plugin implements Reader {
         );
         testStage.setStatus(convert(result.getStatus()));
         testStage.setDescription(result.getDescription());
-        testStage.setDescriptionHtml(sanitizeDescriptionHtml(result.getDescriptionHtml()));
+        testStage.setDescriptionHtml(result.getDescriptionHtml());
         Optional.of(result)
                 .map(TestResult::getStatusDetails)
                 .ifPresent(statusDetails -> {
@@ -453,10 +366,6 @@ public class Allure2Plugin implements Reader {
 
     private boolean hasTestStage(final TestResult result) {
         return !result.getSteps().isEmpty() || !result.getAttachments().isEmpty();
-    }
-
-    private String sanitizeDescriptionHtml(final String source) {
-        return HtmlSanitizerUtils.sanitizeHtml(source);
     }
 
     @SafeVarargs
@@ -509,17 +418,11 @@ public class Allure2Plugin implements Reader {
         try (DirectoryStream<Path> directoryStream = newDirectoryStream(directory, glob)) {
             return StreamSupport.stream(directoryStream.spliterator(), true)
                     .filter(Files::isRegularFile)
-                    .filter(path -> !path.getFileName().toString().endsWith(TEMPORARY_FILE_SUFFIX))
                     .collect(Collectors.toList())
                     .stream();
         } catch (IOException e) {
             LOGGER.error("Could not list files in directory {}", directory, e);
             return Stream.empty();
         }
-    }
-
-    private static boolean isValidAttachmentFileName(final String fileName) {
-        return nonNull(fileName) && ATTACHMENT_SOURCE_PATTERN.matcher(fileName).matches();
-
     }
 }

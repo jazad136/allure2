@@ -25,7 +25,6 @@ import java.io.Serializable;
  * @author charlie (Dmitry Baev).
  */
 public class DurationData implements Serializable {
-
     private static final long serialVersionUID = 1L;
     protected String uid;
     protected String name;
@@ -91,64 +90,6 @@ public class DurationData implements Serializable {
     public DurationData setSeverity(final SeverityLevel severity) {
         this.severity = severity;
         return this;
-    }
-
-    @Override
-    public boolean equals(final Object o) {
-        if (o == this) {
-            return true;
-        }
-        if (!(o instanceof DurationData)) {
-            return false;
-        }
-        final DurationData other = (DurationData) o;
-        if (!other.canEqual((Object) this)) {
-            return false;
-        }
-        final Object uid = this.getUid();
-        final Object otheruid = other.getUid();
-        if (uid == null ? otheruid != null : !uid.equals(otheruid)) {
-            return false;
-        }
-        final Object name = this.getName();
-        final Object othername = other.getName();
-        if (name == null ? othername != null : !name.equals(othername)) {
-            return false;
-        }
-        final Object time = this.getTime();
-        final Object othertime = other.getTime();
-        if (time == null ? othertime != null : !time.equals(othertime)) {
-            return false;
-        }
-        final Object status = this.getStatus();
-        final Object otherstatus = other.getStatus();
-        if (status == null ? otherstatus != null : !status.equals(otherstatus)) {
-            return false;
-        }
-        final Object severity = this.getSeverity();
-        final Object otherseverity = other.getSeverity();
-        return !(severity == null ? otherseverity != null : !severity.equals(otherseverity));
-    }
-
-    protected boolean canEqual(final Object other) {
-        return other instanceof DurationData;
-    }
-
-    @Override
-    public int hashCode() {
-        final int prime = 59;
-        int result = 1;
-        final Object uid = this.getUid();
-        result = result * prime + (uid == null ? 43 : uid.hashCode());
-        final Object name = this.getName();
-        result = result * prime + (name == null ? 43 : name.hashCode());
-        final Object time = this.getTime();
-        result = result * prime + (time == null ? 43 : time.hashCode());
-        final Object status = this.getStatus();
-        result = result * prime + (status == null ? 43 : status.hashCode());
-        final Object severity = this.getSeverity();
-        result = result * prime + (severity == null ? 43 : severity.hashCode());
-        return result;
     }
 
     @Override

@@ -47,43 +47,6 @@ public class GaEvent {
     }
 
     @Override
-    public boolean equals(final Object o) {
-        if (o == this) {
-            return true;
-        }
-        if (!(o instanceof GaEvent)) {
-            return false;
-        }
-        final GaEvent other = (GaEvent) o;
-        if (!other.canEqual((Object) this)) {
-            return false;
-        }
-        final Object name = this.getName();
-        final Object othername = other.getName();
-        if (name == null ? othername != null : !name.equals(othername)) {
-            return false;
-        }
-        final Object params = this.getParams();
-        final Object otherparams = other.getParams();
-        return !(params == null ? otherparams != null : !params.equals(otherparams));
-    }
-
-    protected boolean canEqual(final Object other) {
-        return other instanceof GaEvent;
-    }
-
-    @Override
-    public int hashCode() {
-        final int prime = 59;
-        int result = 1;
-        final Object name = this.getName();
-        result = result * prime + (name == null ? 43 : name.hashCode());
-        final Object params = this.getParams();
-        result = result * prime + (params == null ? 43 : params.hashCode());
-        return result;
-    }
-
-    @Override
     public String toString() {
         return "GaEvent(name=" + this.getName() + ", params=" + this.getParams() + ")";
     }

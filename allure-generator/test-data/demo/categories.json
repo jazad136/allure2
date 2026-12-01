@@ -14,17 +14,16 @@
     ]
   },
   {
-    "name": "Product defects",
-    "messageRegex": ".*Element not found.*",
+    "name": "Outdated tests",
+    "messageRegex": ".*FileNotFound.*",
     "matchedStatuses": [
-      "failed"
+      "broken"
     ]
   },
   {
-    "name": "Test defects",
-    "traceRegex": ".*AssertionFailedError.*",
+    "name": "Regression",
+    "messageRegex": ".*\\sException:.*",
     "matchedStatuses": [
-      "failed",
       "broken"
     ]
   }

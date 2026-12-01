@@ -47,6 +47,7 @@ import static io.qameta.allure.tree.TreeUtils.groupByLabels;
  *
  * @since 2.0
  */
+//@SuppressWarnings("PMD.UseUtilityClass")
 public class SuitesPlugin extends CompositeAggregator2 {
 
     private static final String SUITES = "suites";
@@ -69,12 +70,15 @@ public class SuitesPlugin extends CompositeAggregator2 {
         );
     }
 
+    //    @SuppressWarnings("PMD.DefaultPackage")
     static /* default */ Tree<TestResult> getData(final List<LaunchResults> launchResults) {
 
+        // @formatter:off
         final Tree<TestResult> xunit = new TestResultTree(
                 SUITES,
-                testResult -> groupByLabels(testResult, PARENT_SUITE, SUITE, SUB_SUITE)
+            testResult -> groupByLabels(testResult, PARENT_SUITE, SUITE, SUB_SUITE)
         );
+        // @formatter:on
 
         launchResults.stream()
                 .map(LaunchResults::getResults)

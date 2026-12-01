@@ -34,7 +34,6 @@ import io.qameta.allure.duration.DurationTrendPlugin;
 import io.qameta.allure.environment.Allure1EnvironmentPlugin;
 import io.qameta.allure.executor.ExecutorPlugin;
 import io.qameta.allure.ga.GaPlugin;
-import io.qameta.allure.globals.GlobalsPlugin;
 import io.qameta.allure.history.HistoryPlugin;
 import io.qameta.allure.history.HistoryTrendPlugin;
 import io.qameta.allure.idea.IdeaLinksPlugin;
@@ -48,7 +47,6 @@ import io.qameta.allure.retry.RetryTrendPlugin;
 import io.qameta.allure.severity.SeverityPlugin;
 import io.qameta.allure.status.StatusChartPlugin;
 import io.qameta.allure.suites.SuitesPlugin;
-import io.qameta.allure.summary.SummaryExportPlugin;
 import io.qameta.allure.summary.SummaryPlugin;
 import io.qameta.allure.tags.TagsPlugin;
 import io.qameta.allure.timeline.TimelinePlugin;
@@ -71,6 +69,13 @@ import java.util.UUID;
  * @see Configuration
  * @since 2.0
  */
+@SuppressWarnings(
+    {
+            //        "PMD.ExcessiveImports",
+            "ClassDataAbstractionCoupling",
+            "ClassFanOutComplexity"
+    }
+)
 public class ConfigurationBuilder {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ConfigurationBuilder.class);
@@ -98,12 +103,10 @@ public class ConfigurationBuilder {
             new SuitesPlugin(),
             new TestsResultsPlugin(),
             new AttachmentsPlugin(),
-            new GlobalsPlugin(),
             new MailPlugin(),
             new InfluxDbExportPlugin(),
             new PrometheusExportPlugin(),
             new SummaryPlugin(),
-            new SummaryExportPlugin(),
             new ExecutorPlugin(),
             new LaunchPlugin(),
             new Allure1Plugin(),
@@ -177,12 +180,10 @@ public class ConfigurationBuilder {
                         new SuitesPlugin(),
                         new TestsResultsPlugin(),
                         new AttachmentsPlugin(),
-                        new GlobalsPlugin(),
                         new MailPlugin(),
                         new InfluxDbExportPlugin(),
                         new PrometheusExportPlugin(),
                         new SummaryPlugin(),
-                        new SummaryExportPlugin(),
                         new ExecutorPlugin(),
                         new LaunchPlugin(),
                         new Allure1Plugin(),

@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2026 Qameta Software Inc
+ *  Copyright 2016-2024 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -15,7 +15,6 @@
  */
 package io.qameta.allure.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
@@ -39,6 +38,7 @@ import static java.util.Comparator.nullsFirst;
  */
 @Data
 @Accessors(chain = true)
+@SuppressWarnings("PMD.TooManyFields")
 public class TestResult implements Serializable, Nameable, Parameterizable, Statusable, Timeable {
 
     private static final long serialVersionUID = 1L;
@@ -46,12 +46,7 @@ public class TestResult implements Serializable, Nameable, Parameterizable, Stat
     protected String uid;
     protected String name;
     protected String fullName;
-    @JsonIgnore
-    protected String testCaseHash;
-    @JsonIgnore
-    protected String parametersHash;
-    @JsonIgnore
-    protected transient String legacyHistoryId;
+    protected String historyId;
     protected String testId;
     protected Time time = new Time();
     protected String description;
@@ -83,13 +78,6 @@ public class TestResult implements Serializable, Nameable, Parameterizable, Stat
     @JsonProperty
     public String getSource() {
         return getUid() + ".json";
-    }
-
-    @JsonIgnore
-    public String getRetryHash() {
-        return testCaseHash == null || parametersHash == null
-                ? null
-                : testCaseHash + "." + parametersHash;
     }
 
     public void addExtraBlock(final String blockName, final Object block) {

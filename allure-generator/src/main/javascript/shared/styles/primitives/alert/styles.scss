@@ -1,8 +1,0 @@
-@use "../../../../mixins.scss" as *;
-
-.alert {
-  &__code {
-    white-space: pre;
-  }
-  @include status-bg();
-}

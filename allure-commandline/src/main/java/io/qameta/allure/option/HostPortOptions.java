@@ -23,6 +23,7 @@ import io.qameta.allure.validator.PortValidator;
  *
  * @since 2.0
  */
+@SuppressWarnings("PMD.ImmutableField")
 public class HostPortOptions {
 
     @Parameter(

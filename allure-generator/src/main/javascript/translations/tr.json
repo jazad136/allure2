@@ -11,8 +11,7 @@
       "name": "Durum"
     },
     "trend": {
-      "empty": "Gösterilecek bir şey yok",
-      "reportLink": "{{name}} raporunu aç"
+      "empty": "Gösterilecek bir şey yok"
     }
   },
   "component": {
@@ -32,8 +31,7 @@
       "filtered": {
         "shown": "{{count}} gösteriliyor",
         "total": "{{count}} test sonucu",
-        "total_one": "{{count}} test sonucu",
-        "total_other": "{{count}} test sonucu"
+        "total_plural": "{{count}} test sonucu"
       },
       "groups": "Grup bilgisini aç/kapat",
       "time": {
@@ -50,29 +48,12 @@
           "tooltip": "İlk testin başlangıcından son testin bitişine kadar geçen süre"
         }
       },
-      "unknown": "<Boş>",
-      "noItemSelected": "Hiçbir öğe seçilmedi",
-      "search": "Test sonuçlarında ara"
+      "unknown": "<Boş>"
     },
     "widgetStatus": {
       "showAll": "Hepsini Göster",
       "total": "{{count}} öğe toplam",
-      "total_one": "{{count}} öğe toplam",
-      "total_other": "{{count}} öğe toplam"
-    },
-    "attachment": {
-      "download": "Eki indirmek için tıkla",
-      "videoNotSupported": "Tarayıcınız video etiketini desteklemiyor",
-      "htmlPreviewTitle": "HTML eki önizlemesi: {{name}}",
-      "previewSizeExceeded": "Ek önizlemesi, ek {{size}} boyutundan büyük olduğu için devre dışı bırakıldı.",
-      "htmlPreviewSizeExceeded": "HTML önizlemesi, ek {{size}} boyutundan büyük olduğu için devre dışı bırakıldı.",
-      "htmlPreviewInvalid": "HTML önizlemesi, ek HTML gibi görünmediği için devre dışı bırakıldı."
-    },
-    "screenDiff": {
-      "empty": "Fark verisi sağlanmadı",
-      "name": "Ekran farkı",
-      "showDiff": "Farkı göster",
-      "showOverlay": "Üst üste görünümü göster"
+      "total_plural": "{{count}} öğe toplam"
     }
   },
   "controls": {
@@ -83,19 +64,11 @@
     "collapse": "Daralt",
     "expand": "Genişlet",
     "fullscreen": "Tam Ekran",
-    "language": "Dili Değiştir",
-    "languageShort": "Dil",
-    "lightTheme": "Açık tema",
-    "darkTheme": "Koyu tema",
-    "loading": "Yükleniyor...",
-    "close": "Kapat"
+    "language": "Dili Değiştir"
   },
   "errors": {
     "missedAttachment": "Ek dosya bulunamadı",
-    "notFound": "Bulunamadı",
-    "loadingFailed": "Veriler yüklenemedi",
-    "tabNotFound": "\"{{tab}}\" sekmesi bulunamadı",
-    "testResultNotFound": "uid \"{{uid}}\" olan test sonucu bulunamadı"
+    "notFound": "Bulunamadı"
   },
   "marks": {
     "flaky": "Kararsız",
@@ -103,26 +76,6 @@
     "newFailed": "Yeni Başarısız",
     "newPassed": "Yeni Başarılı",
     "retriesStatusChange": "Yeniden deneme sonrası durum değişikliği"
-  },
-  "run": {
-    "actual": "Actual",
-    "allTestsPassedWithErrors": "All {{tests}} reported tests passed, but this run is unsuccessful. Run errors: {{count}}.",
-    "attachments": "Attachments",
-    "completedWithErrors": "Run completed with errors",
-    "errorCount": "Run errors: {{count}}",
-    "errors": "Errors",
-    "errorsOutsideTests": "Run-level errors outside test results: {{count}}.",
-    "expected": "Expected",
-    "failed": "Run failed",
-    "failedBeforeTests": "Run failed before tests were reported",
-    "failureExplanation": "These errors happened outside test results. Test statistics remain unchanged.",
-    "moreErrors": "and {{count}} additional errors",
-    "noAttachments": "No run-level attachments were reported.",
-    "noErrors": "No run errors",
-    "noErrorsExplanation": "No errors outside test results were reported for this run.",
-    "reviewDetails": "Review run details",
-    "trace": "Trace",
-    "unknownError": "Unknown run error"
   },
   "sorter": {
     "duration": "süre",
@@ -141,20 +94,11 @@
     "categories": {
       "name": "Kategoriler"
     },
-    "behaviors": {
-      "name": "Davranışlar"
-    },
     "graph": {
       "name": "Grafikler"
     },
     "overview": {
       "name": "Genel Bakış"
-    },
-    "packages": {
-      "name": "Paketler"
-    },
-    "run": {
-      "name": "Run"
     },
     "suites": {
       "name": "Test Suitleri"
@@ -162,9 +106,7 @@
     "timeline": {
       "name": "Zaman Çizelgesi",
       "selected": "{{duration}} süreden fazla süren {{count}} test (%{{percent}}) seçildi",
-      "selected_one": "{{duration}} süreden fazla süren {{count}} test (%{{percent}}) seçildi",
-      "selected_other": "{{duration}} süreden fazla süren {{count}} test (%{{percent}}) seçildi",
-      "resultLink": "{{name}} test sonucunu aç, durum {{status}}"
+      "selected_plural": "{{duration}} süreden fazla süren {{count}} test (%{{percent}}) seçildi"
     }
   },
   "testResult": {
@@ -184,8 +126,7 @@
       },
       "name": "Çalıştırma",
       "setup": "Kurulum",
-      "teardown": "Kaldırma",
-      "empty": "Test yürütmesi hakkında bilgi yok."
+      "teardown": "Kaldırma"
     },
     "history": {
       "empty": "Geçmiş bilgisi yok.",
@@ -212,24 +153,16 @@
       "time": "{{time}} tarihinde, {{date}}"
     },
     "severity": {
-      "name": "Önem",
-      "blocker": "engelleyici",
-      "critical": "kritik",
-      "normal": "olağan",
-      "minor": "küçük",
-      "trivial": "önemsiz"
+      "name": "Önem"
     },
     "stats": {
       "count": {
         "attachments": "{{count}} eklenti",
+        "attachments_plural": "{{count}} eklenti",
         "parameters": "{{count}} parametre",
+        "parameters_plural": "{{count}} parametre",
         "steps": "{{count}} alt adım",
-        "attachments_one": "{{count}} eklenti",
-        "attachments_other": "{{count}} eklenti",
-        "parameters_one": "{{count}} parametre",
-        "parameters_other": "{{count}} parametre",
-        "steps_one": "{{count}} alt adım",
-        "steps_other": "{{count}} alt adım"
+        "steps_plural": "{{count}} alt adım"
       }
     },
     "status": {
@@ -243,10 +176,6 @@
   "widget": {
     "categories": {
       "name": "Kategoriler"
-    },
-    "behaviors": {
-      "name": "Hikayelere göre özellikler",
-      "showAll": "Hepsini göster"
     },
     "categoriesTrend": {
       "name": "Kategoriler trendi"
@@ -277,14 +206,12 @@
     "summary": {
       "aggregatedName": "Toplu rapor",
       "launches": "başlatma",
+      "launches_plural": "başlatmalar",
       "testResults": "test durumu",
-      "launches_one": "başlatma",
-      "launches_other": "başlatmalar",
-      "testResults_one": "test durumu",
-      "testResults_other": "test durumları"
+      "testResults_plural": "test durumları"
     },
     "trend": {
-      "name": "Eğilim"
+      "name": "Trend"
     }
   }
 }

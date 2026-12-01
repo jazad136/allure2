@@ -112,10 +112,4 @@ public class GaParameters {
         this.resultsFormat = resultsFormat;
         return this;
     }
-
-    @Override
-    public String toString() {
-        return "GaParameters(reportUuid=" + this.getReportUuid() + ", allureVersion=" + this.getAllureVersion() + ", executorType=" + this.getExecutorType() + ", language="
-                + this.getLanguage() + ", framework=" + this.getFramework() + ", resultsCount=" + this.getResultsCount() + ", resultsFormat=" + this.getResultsFormat() + ")";
-    }
 }

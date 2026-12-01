@@ -36,7 +36,7 @@ import java.util.Collection;
  *
  * @author charlie (Dmitry Baev).
  */
-@SuppressWarnings({"InnerAssignment", "PMD.CognitiveComplexity"})
+@SuppressWarnings("all")
 public class ListDeserializer extends CollectionDeserializer {
 
     protected ListDeserializer(final CollectionDeserializer src) {
@@ -44,8 +44,8 @@ public class ListDeserializer extends CollectionDeserializer {
     }
 
     @Override
-    public Collection<Object> deserialize(final JsonParser p, final DeserializationContext ctxt,
-                                          final Collection<Object> result)
+    public Collection<Object> deserialize(JsonParser p, DeserializationContext ctxt,
+                                          Collection<Object> result)
             throws IOException {
         // Ok: must point to START_ARRAY (or equivalent)
         if (!p.isExpectedStartArrayToken()) {
@@ -87,7 +87,7 @@ public class ListDeserializer extends CollectionDeserializer {
                 ReadableObjectId.Referring ref = referringAccumulator.handleUnresolvedReference(reference);
                 reference.getRoid().appendReferring(ref);
             } catch (Exception e) {
-                boolean wrap = ctxt == null || ctxt.isEnabled(DeserializationFeature.WRAP_EXCEPTIONS);
+                boolean wrap = (ctxt == null) || ctxt.isEnabled(DeserializationFeature.WRAP_EXCEPTIONS);
                 if (!wrap) {
                     ClassUtil.throwIfRTE(e);
                 }

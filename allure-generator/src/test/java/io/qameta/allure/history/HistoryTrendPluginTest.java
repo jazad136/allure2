@@ -15,9 +15,6 @@
  */
 package io.qameta.allure.history;
 
-import io.qameta.allure.Allure;
-import io.qameta.allure.AttachmentOptions;
-import io.qameta.allure.Description;
 import io.qameta.allure.ReportStorage;
 import io.qameta.allure.context.JacksonContext;
 import io.qameta.allure.core.Configuration;
@@ -60,10 +57,6 @@ import static org.mockito.Mockito.when;
  */
 class HistoryTrendPluginTest {
 
-    /**
-     * Verifies reading old data for history trend aggregation.
-     */
-    @Description
     @SuppressWarnings("unchecked")
     @Test
     void shouldReadOldData(@TempDir final Path resultsDirectory) throws Exception {
@@ -78,13 +71,7 @@ class HistoryTrendPluginTest {
         final ResultsVisitor visitor = mock(ResultsVisitor.class);
 
         final HistoryTrendPlugin plugin = new HistoryTrendPlugin();
-        Allure.step(
-                "Read old history trend data from " + trend, () -> plugin.readResults(
-                        configuration,
-                        visitor,
-                        resultsDirectory
-                )
-        );
+        plugin.readResults(configuration, visitor, resultsDirectory);
 
         final ArgumentCaptor<List<HistoryTrendItem>> captor = ArgumentCaptor.captor();
         verify(visitor, times(1))
@@ -97,10 +84,6 @@ class HistoryTrendPluginTest {
                 .containsExactly(20L, 12L, 12L, 1L);
     }
 
-    /**
-     * Verifies reading new data for history trend aggregation.
-     */
-    @Description
     @SuppressWarnings("unchecked")
     @Test
     void shouldReadNewData(@TempDir final Path resultsDirectory) throws Exception {
@@ -115,13 +98,7 @@ class HistoryTrendPluginTest {
         final ResultsVisitor visitor = mock(ResultsVisitor.class);
 
         final HistoryTrendPlugin plugin = new HistoryTrendPlugin();
-        Allure.step(
-                "Read current history trend data from " + trend, () -> plugin.readResults(
-                        configuration,
-                        visitor,
-                        resultsDirectory
-                )
-        );
+        plugin.readResults(configuration, visitor, resultsDirectory);
 
         final ArgumentCaptor<List<HistoryTrendItem>> captor = ArgumentCaptor.captor();
         verify(visitor, times(1))
@@ -147,16 +124,11 @@ class HistoryTrendPluginTest {
                 );
     }
 
-    /**
-     * Verifies processing corrupted data for history trend aggregation.
-     */
-    @Description
     @SuppressWarnings("unchecked")
     @Test
     void shouldProcessCorruptedData(@TempDir final Path resultsDirectory) throws Exception {
         final Path history = Files.createDirectories(resultsDirectory.resolve("history"));
-        final Path trend = history.resolve("history-trend.json");
-        Allure.step("Create empty history trend file", () -> Files.createFile(trend));
+        Files.createFile(history.resolve("history-trend.json"));
 
         final Configuration configuration = mock(Configuration.class);
         when(configuration.requireContext(JacksonContext.class))
@@ -165,13 +137,7 @@ class HistoryTrendPluginTest {
         final ResultsVisitor visitor = mock(ResultsVisitor.class);
 
         final HistoryTrendPlugin plugin = new HistoryTrendPlugin();
-        Allure.step(
-                "Read corrupted history trend data from " + trend, () -> plugin.readResults(
-                        configuration,
-                        visitor,
-                        resultsDirectory
-                )
-        );
+        plugin.readResults(configuration, visitor, resultsDirectory);
 
         final ArgumentCaptor<List<HistoryTrendItem>> captor = ArgumentCaptor.captor();
         verify(visitor, times(1))
@@ -180,29 +146,16 @@ class HistoryTrendPluginTest {
         assertThat(captor.getValue()).hasSize(0);
     }
 
-    /**
-     * Exports an empty report's history trend through the additional-file API,
-     * with zero results and no executor metadata.
-     */
-    @Description
     @Test
-    void shouldAggregateForEmptyReport() throws Exception {
+    void shouldAggregateForEmptyReport() {
         final Configuration configuration = mock(Configuration.class);
 
         final HistoryTrendPlugin.JsonAggregator aggregator = new HistoryTrendPlugin.JsonAggregator();
         final ReportStorage reportStorage = mock();
-        Allure.step(
-                "Export history trend for an empty report",
-                () -> aggregator.aggregate(configuration, Collections.emptyList(), reportStorage)
-        );
+        aggregator.aggregate(configuration, Collections.emptyList(), reportStorage);
 
         final ArgumentCaptor<List<HistoryTrendItem>> captor = ArgumentCaptor.captor();
-        verify(reportStorage, times(1)).addAdditionalJson(eq("history/history-trend.json"), captor.capture());
-        Allure.attachment(
-                "history/history-trend.json", "application/json",
-                new JacksonContext().getValue().writerWithDefaultPrettyPrinter().writeValueAsString(captor.getValue()),
-                AttachmentOptions.withFileExtension(".json")
-        );
+        verify(reportStorage, times(1)).addDataJson(eq("history/history-trend.json"), captor.capture());
 
         assertThat(captor.getValue())
                 .hasSize(1)
@@ -220,22 +173,15 @@ class HistoryTrendPluginTest {
 
     }
 
-    /**
-     * Verifies resolving data for history trend aggregation.
-     */
-    @Description
     @Test
     void shouldGetData() {
         final List<HistoryTrendItem> history = randomHistoryTrendItems();
-        final List<HistoryTrendItem> data = Allure.step(
-                "Build history trend data with previous trend entries and three current results",
-                () -> HistoryTrendPlugin.getData(
-                        createSingleLaunchResults(
-                                singletonMap(HISTORY_TREND_BLOCK_NAME, history),
-                                randomTestResult().setStatus(Status.PASSED),
-                                randomTestResult().setStatus(Status.FAILED),
-                                randomTestResult().setStatus(Status.FAILED)
-                        )
+        final List<HistoryTrendItem> data = HistoryTrendPlugin.getData(
+                createSingleLaunchResults(
+                        singletonMap(HISTORY_TREND_BLOCK_NAME, history),
+                        randomTestResult().setStatus(Status.PASSED),
+                        randomTestResult().setStatus(Status.FAILED),
+                        randomTestResult().setStatus(Status.FAILED)
                 )
         );
 
@@ -253,10 +199,6 @@ class HistoryTrendPluginTest {
 
     }
 
-    /**
-     * Verifies finding latest executor for history trend aggregation.
-     */
-    @Description
     @Test
     void shouldFindLatestExecutor() {
         final Map<String, Object> extra1 = new HashMap<>();
@@ -283,10 +225,7 @@ class HistoryTrendPluginTest {
                 )
         );
 
-        final List<HistoryTrendItem> data = Allure.step(
-                "Build history trend data and choose the latest executor",
-                () -> HistoryTrendPlugin.getData(launchResults)
-        );
+        final List<HistoryTrendItem> data = HistoryTrendPlugin.getData(launchResults);
 
         assertThat(data)
                 .hasSize(1 + history1.size() + history2.size());
@@ -297,10 +236,6 @@ class HistoryTrendPluginTest {
                 .hasFieldOrPropertyWithValue("buildOrder", 7L);
     }
 
-    /**
-     * Verifies processing null build order for history trend aggregation.
-     */
-    @Description
     @Test
     void shouldProcessNullBuildOrder() {
         final List<HistoryTrendItem> history = randomHistoryTrendItems();
@@ -322,10 +257,7 @@ class HistoryTrendPluginTest {
                         randomTestResult().setStatus(Status.FAILED)
                 )
         );
-        final List<HistoryTrendItem> data = Allure.step(
-                "Build history trend data with null build order",
-                () -> HistoryTrendPlugin.getData(launchResults)
-        );
+        final List<HistoryTrendItem> data = HistoryTrendPlugin.getData(launchResults);
 
         assertThat(data)
                 .hasSize(1 + 2 * history.size());
