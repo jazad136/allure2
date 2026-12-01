@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2026 Qameta Software Inc
+ *  Copyright 2016-2024 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -30,7 +30,6 @@ import io.qameta.allure.entity.Status;
 import io.qameta.allure.entity.Step;
 import io.qameta.allure.entity.TestResult;
 import io.qameta.allure.entity.Time;
-import io.qameta.allure.parser.ClasspathEntityResolver;
 import io.qameta.allure.parser.XmlElement;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,7 +43,6 @@ import java.math.BigDecimal;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
-import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
@@ -56,7 +54,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -71,6 +68,7 @@ import static java.util.Objects.nonNull;
  *
  * @since 2.0
  */
+@SuppressWarnings({"PMD.ExcessiveImports", "ClassDataAbstractionCoupling", "ClassFanOutComplexity"})
 public class JunitXmlPlugin implements Reader {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(JunitXmlPlugin.class);
@@ -104,8 +102,6 @@ public class JunitXmlPlugin implements Reader {
 
     private static final Map<String, Status> RETRIES;
 
-    private static final Pattern ATTACHMENT_SOURCE_PATTERN = Pattern.compile("^[a-zA-Z0-9._-]{1,100}$");
-
     static {
         RETRIES = new HashMap<>();
         RETRIES.put(RERUN_FAILURE_ELEMENT_NAME, Status.FAILED);
@@ -125,6 +121,7 @@ public class JunitXmlPlugin implements Reader {
         );
     }
 
+    @SuppressWarnings("PMD.AvoidInstantiatingObjectsInLoops")
     @Override
     public void readResults(final Configuration configuration, final ResultsVisitor visitor, final Path directory) {
         final RandomUidContext context = configuration.requireContext(RandomUidContext.class);
@@ -136,9 +133,7 @@ public class JunitXmlPlugin implements Reader {
         try {
             LOGGER.debug("Parsing file {}", parsedFile);
             final DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            factory.setValidating(false);
             final DocumentBuilder builder = factory.newDocumentBuilder();
-            builder.setEntityResolver(new ClasspathEntityResolver());
 
             final XmlElement rootElement = new XmlElement(builder.parse(parsedFile.toFile()).getDocumentElement());
             final String elementName = rootElement.getName();
@@ -169,12 +164,8 @@ public class JunitXmlPlugin implements Reader {
                 .setHostname(hostname)
                 .setTimestamp(getUnix(timestamp));
         testSuiteElement.get(TEST_CASE_ELEMENT_NAME)
-                .forEach(
-                        element -> parseTestCase(
-                                info, element,
-                                resultsDirectory, parsedFile, context, visitor
-                        )
-                );
+                .forEach(element -> parseTestCase(info, element,
+                                                  resultsDirectory, parsedFile, context, visitor));
     }
 
     private Long getUnix(final String timestamp) {
@@ -229,27 +220,14 @@ public class JunitXmlPlugin implements Reader {
     }
 
     private Optional<Path> getLogFile(final Path resultsDirectory, final String className) {
-        if (isNull(className)) {
-            return Optional.empty();
-        }
-        final String possibleLogFileName = className + ".txt";
-        if (!isValidAttachmentFileName(possibleLogFileName)) {
-            return Optional.empty();
-        }
-
         try {
-            final Path normalizedResultsDir = resultsDirectory.normalize();
-            final Path normalizedSource = normalizedResultsDir
-                    .resolve(possibleLogFileName).normalize();
-            if (normalizedSource.startsWith(normalizedResultsDir)
-                    && Files.isRegularFile(normalizedSource, LinkOption.NOFOLLOW_LINKS)) {
-                return Optional.of(normalizedSource);
-            }
+            return Optional.ofNullable(className)
+                    .map(name -> name + ".txt")
+                    .map(resultsDirectory::resolve);
         } catch (InvalidPathException e) {
             LOGGER.debug("Can not find log file: invalid className {}", className, e);
             return Optional.empty();
         }
-        return Optional.empty();
     }
 
     private TestResult createStatuslessTestResult(final TestSuiteInfo info, final XmlElement testCaseElement,
@@ -257,13 +235,13 @@ public class JunitXmlPlugin implements Reader {
         final String className = testCaseElement.getAttribute(CLASS_NAME_ATTRIBUTE_NAME);
         final Optional<String> suiteName = firstNotNull(info.getName(), className);
         final String name = testCaseElement.getAttribute(NAME_ATTRIBUTE_NAME);
+        final String historyId = String.format("%s:%s#%s", info.getName(), className, name);
         final TestResult result = new TestResult();
+        if (nonNull(className) && nonNull(name)) {
+            result.setHistoryId(historyId);
+        }
         result.setUid(context.getValue().get());
         result.setName(isNull(name) ? "Unknown test case" : name);
-        if (nonNull(className) && nonNull(name)) {
-            result.setLegacyHistoryId(String.format("%s:%s#%s", info.getName(), className, name));
-            result.setFullName(className + "." + name);
-        }
         result.setTime(getTime(info.getTimestamp(), testCaseElement, parsedFile));
         result.addLabelIfNotExists(RESULT_FORMAT, JUNIT_RESULTS_FORMAT);
         setParameters(result, testCaseElement);
@@ -306,8 +284,10 @@ public class JunitXmlPlugin implements Reader {
                 .flatMap(Collection::stream)
                 .findFirst()
                 .ifPresent(element -> {
+                    //@formatter:off
                     result.setStatusMessage(element.getAttribute(MESSAGE_ATTRIBUTE_NAME));
                     result.setStatusTrace(element.getValue());
+                    //@formatter:on
                 });
     }
 
@@ -365,7 +345,7 @@ public class JunitXmlPlugin implements Reader {
                 }
             }
         } catch (IOException e) {
-            LOGGER.error("Could not read data from {}", directory, e);
+            LOGGER.error("Could not read data from {}: {}", directory, e);
         }
         return result;
     }
@@ -374,9 +354,5 @@ public class JunitXmlPlugin implements Reader {
         return Stream.of(values)
                 .filter(Objects::nonNull)
                 .findFirst();
-    }
-
-    private static boolean isValidAttachmentFileName(final String fileName) {
-        return nonNull(fileName) && ATTACHMENT_SOURCE_PATTERN.matcher(fileName).matches();
     }
 }
