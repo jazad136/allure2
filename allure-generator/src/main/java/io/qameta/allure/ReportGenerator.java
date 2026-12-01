@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2026 Qameta Software Inc
+ *  Copyright 2016-2024 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -17,9 +17,9 @@ package io.qameta.allure;
 
 import io.qameta.allure.core.Configuration;
 import io.qameta.allure.core.FileSystemReportStorage;
+import io.qameta.allure.core.InMemoryReportStorage;
 import io.qameta.allure.core.LaunchResults;
 import io.qameta.allure.core.ReportWebGenerator;
-import io.qameta.allure.core.SingleFileReportStorage;
 import io.qameta.allure.util.DeleteVisitor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -123,7 +123,7 @@ public class ReportGenerator {
     }
 
     public void generateSingleFile(final Path outputDirectory, final List<Path> resultsDirectories) {
-        final SingleFileReportStorage storage = new SingleFileReportStorage(outputDirectory);
+        final InMemoryReportStorage storage = new InMemoryReportStorage();
         generate(storage, outputDirectory, resultsDirectories);
     }
 

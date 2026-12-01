@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2026 Qameta Software Inc
+ *  Copyright 2016-2024 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -34,7 +34,6 @@ import io.qameta.allure.duration.DurationTrendPlugin;
 import io.qameta.allure.environment.Allure1EnvironmentPlugin;
 import io.qameta.allure.executor.ExecutorPlugin;
 import io.qameta.allure.ga.GaPlugin;
-import io.qameta.allure.globals.GlobalsPlugin;
 import io.qameta.allure.history.HistoryPlugin;
 import io.qameta.allure.history.HistoryTrendPlugin;
 import io.qameta.allure.idea.IdeaLinksPlugin;
@@ -48,7 +47,6 @@ import io.qameta.allure.retry.RetryTrendPlugin;
 import io.qameta.allure.severity.SeverityPlugin;
 import io.qameta.allure.status.StatusChartPlugin;
 import io.qameta.allure.suites.SuitesPlugin;
-import io.qameta.allure.summary.SummaryExportPlugin;
 import io.qameta.allure.summary.SummaryPlugin;
 import io.qameta.allure.tags.TagsPlugin;
 import io.qameta.allure.timeline.TimelinePlugin;
@@ -71,6 +69,11 @@ import java.util.UUID;
  * @see Configuration
  * @since 2.0
  */
+@SuppressWarnings({
+        "PMD.ExcessiveImports",
+        "ClassDataAbstractionCoupling",
+        "ClassFanOutComplexity"
+})
 public class ConfigurationBuilder {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ConfigurationBuilder.class);
@@ -98,12 +101,10 @@ public class ConfigurationBuilder {
             new SuitesPlugin(),
             new TestsResultsPlugin(),
             new AttachmentsPlugin(),
-            new GlobalsPlugin(),
             new MailPlugin(),
             new InfluxDbExportPlugin(),
             new PrometheusExportPlugin(),
             new SummaryPlugin(),
-            new SummaryExportPlugin(),
             new ExecutorPlugin(),
             new LaunchPlugin(),
             new Allure1Plugin(),
@@ -152,45 +153,41 @@ public class ConfigurationBuilder {
      */
     @Deprecated
     public ConfigurationBuilder useDefault() {
-        return withExtensions(
-                Arrays.asList(
-                        new ReportInfoContext(version, uuid),
-                        new JacksonContext(),
-                        new MarkdownContext(),
-                        new FreemarkerContext(),
-                        new RandomUidContext(),
-                        new MarkdownDescriptionsPlugin(),
-                        new TagsPlugin(),
-                        new RetryPlugin(),
-                        new RetryTrendPlugin(),
-                        new SeverityPlugin(),
-                        new OwnerPlugin(),
-                        new IdeaLinksPlugin(),
-                        new HistoryPlugin(),
-                        new HistoryTrendPlugin(),
-                        new CategoriesPlugin(),
-                        new CategoriesTrendPlugin(),
-                        new DurationPlugin(),
-                        new DurationTrendPlugin(),
-                        new StatusChartPlugin(),
-                        new TimelinePlugin(),
-                        new SuitesPlugin(),
-                        new TestsResultsPlugin(),
-                        new AttachmentsPlugin(),
-                        new GlobalsPlugin(),
-                        new MailPlugin(),
-                        new InfluxDbExportPlugin(),
-                        new PrometheusExportPlugin(),
-                        new SummaryPlugin(),
-                        new SummaryExportPlugin(),
-                        new ExecutorPlugin(),
-                        new LaunchPlugin(),
-                        new Allure1Plugin(),
-                        new Allure1EnvironmentPlugin(),
-                        new Allure2Plugin(),
-                        new GaPlugin()
-                )
-        );
+        return withExtensions(Arrays.asList(
+                new ReportInfoContext(version, uuid),
+                new JacksonContext(),
+                new MarkdownContext(),
+                new FreemarkerContext(),
+                new RandomUidContext(),
+                new MarkdownDescriptionsPlugin(),
+                new TagsPlugin(),
+                new RetryPlugin(),
+                new RetryTrendPlugin(),
+                new SeverityPlugin(),
+                new OwnerPlugin(),
+                new IdeaLinksPlugin(),
+                new HistoryPlugin(),
+                new HistoryTrendPlugin(),
+                new CategoriesPlugin(),
+                new CategoriesTrendPlugin(),
+                new DurationPlugin(),
+                new DurationTrendPlugin(),
+                new StatusChartPlugin(),
+                new TimelinePlugin(),
+                new SuitesPlugin(),
+                new TestsResultsPlugin(),
+                new AttachmentsPlugin(),
+                new MailPlugin(),
+                new InfluxDbExportPlugin(),
+                new PrometheusExportPlugin(),
+                new SummaryPlugin(),
+                new ExecutorPlugin(),
+                new LaunchPlugin(),
+                new Allure1Plugin(),
+                new Allure1EnvironmentPlugin(),
+                new Allure2Plugin(),
+                new GaPlugin()
+        ));
     }
 
     /**
@@ -211,15 +208,13 @@ public class ConfigurationBuilder {
     public static ConfigurationBuilder empty() {
         final String allureVersion = getVersion();
         return new ConfigurationBuilder(allureVersion)
-                .withExtensions(
-                        Arrays.asList(
-                                new ReportInfoContext(allureVersion),
-                                new JacksonContext(),
-                                new MarkdownContext(),
-                                new FreemarkerContext(),
-                                new RandomUidContext()
-                        )
-                );
+                .withExtensions(Arrays.asList(
+                        new ReportInfoContext(allureVersion),
+                        new JacksonContext(),
+                        new MarkdownContext(),
+                        new FreemarkerContext(),
+                        new RandomUidContext()
+                ));
     }
 
     /**
@@ -331,5 +326,6 @@ public class ConfigurationBuilder {
                 .map(Class::getPackage)
                 .map(Package::getImplementationVersion);
     }
+
 
 }

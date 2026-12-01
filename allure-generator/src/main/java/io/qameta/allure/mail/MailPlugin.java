@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2026 Qameta Software Inc
+ *  Copyright 2016-2024 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -53,7 +53,7 @@ public class MailPlugin implements Aggregator2 {
         try (Writer writer = new OutputStreamWriter(bos, StandardCharsets.UTF_8)) {
             final Template template = context.getValue().getTemplate("mail.html.ftl");
             template.process(new HashMap<>(), writer);
-            storage.addAdditionalBinary(
+            storage.addDataBinary(
                     Constants.exportPath("mail.html"),
                     bos.toByteArray()
             );

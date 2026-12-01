@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2026 Qameta Software Inc
+ *  Copyright 2016-2024 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -20,7 +20,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.qameta.allure.CommonJsonAggregator2;
 import io.qameta.allure.Constants;
-import io.qameta.allure.ReportStorage;
 import io.qameta.allure.core.LaunchResults;
 import io.qameta.allure.entity.Statistic;
 import io.qameta.allure.entity.TestResult;
@@ -61,6 +60,7 @@ public class HistoryTrendPlugin extends AbstractTrendPlugin<HistoryTrendItem> {
         return Optional.ofNullable(mapper.treeToValue(child, HistoryTrendItem.class));
     }
 
+    @SuppressWarnings("PMD.DefaultPackage")
     /* default */ static List<HistoryTrendItem> getData(final List<LaunchResults> launchesResults) {
         final HistoryTrendItem item = createCurrent(launchesResults);
         final List<HistoryTrendItem> data = getHistoryItems(launchesResults);
@@ -105,11 +105,6 @@ public class HistoryTrendPlugin extends AbstractTrendPlugin<HistoryTrendItem> {
 
         JsonAggregator() {
             super(Constants.HISTORY_DIR, JSON_FILE_NAME);
-        }
-
-        @Override
-        protected void writeData(final ReportStorage storage, final String name, final Object data) {
-            storage.addAdditionalJson(name, data);
         }
 
         @Override

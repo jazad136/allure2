@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2026 Qameta Software Inc
+ *  Copyright 2016-2024 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -36,7 +36,6 @@ import io.qameta.allure.entity.Status;
 import io.qameta.allure.entity.Step;
 import io.qameta.allure.entity.TestResult;
 import io.qameta.allure.entity.Time;
-import io.qameta.allure.util.HtmlSanitizerUtils;
 import org.allurefw.allure1.AllureUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -48,14 +47,8 @@ import ru.yandex.qatools.allure.model.TestSuiteResult;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.PushbackReader;
 import java.math.BigInteger;
-import java.nio.charset.CharacterCodingException;
-import java.nio.charset.CharsetDecoder;
-import java.nio.charset.CodingErrorAction;
 import java.nio.file.Files;
-import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -71,11 +64,9 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static io.qameta.allure.detect.WellKnownFileExtensionsUtils.getExtensionByMimeType;
 import static io.qameta.allure.entity.LabelName.ISSUE;
 import static io.qameta.allure.entity.LabelName.PACKAGE;
 import static io.qameta.allure.entity.LabelName.PARENT_SUITE;
@@ -100,13 +91,14 @@ import static java.util.stream.Collectors.toList;
  *
  * @since 2.0
  */
-@SuppressWarnings(
-    {
-            "PMD.GodClass",
-            "PMD.TooManyMethods",
-            "MultipleStringLiterals"
-    }
-)
+@SuppressWarnings({
+        "PMD.ExcessiveImports",
+        "PMD.GodClass",
+        "PMD.TooManyMethods",
+        "ClassDataAbstractionCoupling",
+        "ClassFanOutComplexity",
+        "MultipleStringLiterals"
+})
 public class Allure1Plugin implements Reader {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(Allure1Plugin.class);
@@ -114,9 +106,9 @@ public class Allure1Plugin implements Reader {
     private static final String MD_5 = "md5";
     private static final String ISSUE_URL_PROPERTY = "allure.issues.tracker.pattern";
     private static final String TMS_LINK_PROPERTY = "allure.tests.management.pattern";
-    private static final Comparator<Parameter> PARAMETER_COMPARATOR = comparing(Parameter::getName, nullsFirst(naturalOrder()))
-            .thenComparing(Parameter::getValue, nullsFirst(naturalOrder()));
-    private static final Pattern ATTACHMENT_SOURCE_PATTERN = Pattern.compile("^[a-zA-Z0-9._-]{1,100}$");
+    private static final Comparator<Parameter> PARAMETER_COMPARATOR =
+            comparing(Parameter::getName, nullsFirst(naturalOrder()))
+                    .thenComparing(Parameter::getValue, nullsFirst(naturalOrder()));
 
     public static final String ENVIRONMENT_BLOCK_NAME = "environment";
     public static final String ALLURE1_RESULTS_FORMAT = "allure1";
@@ -153,14 +145,13 @@ public class Allure1Plugin implements Reader {
         final RandomUidContext context = configuration.requireContext(RandomUidContext.class);
 
         final Map<String, String> environment = processEnvironment(resultsDirectory);
-        getStreamOfAllure1Results(resultsDirectory).forEach(
-                testSuite -> testSuite.getTestCases()
-                        .forEach(testCase -> {
-                            convert(context.getValue(), resultsDirectory, visitor, testSuite, testCase, allureProperties);
-                            getEnvironmentParameters(testCase).forEach(
-                                    param -> environment.put(param.getName(), param.getValue())
-                            );
-                        })
+        getStreamOfAllure1Results(resultsDirectory).forEach(testSuite -> testSuite.getTestCases()
+                .forEach(testCase -> {
+                    convert(context.getValue(), resultsDirectory, visitor, testSuite, testCase, allureProperties);
+                    getEnvironmentParameters(testCase).forEach(param ->
+                            environment.put(param.getName(), param.getValue())
+                    );
+                })
         );
 
         visitor.visitExtra(ENVIRONMENT_BLOCK_NAME, environment);
@@ -184,6 +175,12 @@ public class Allure1Plugin implements Reader {
         return properties;
     }
 
+    @SuppressWarnings({
+            "PMD.ExcessiveMethodLength",
+            "JavaNCSS",
+            "ExecutableStatementCount",
+            "PMD.NcssCount"
+    })
     private void convert(final Supplier<String> randomUid,
                          final Path directory,
                          final ResultsVisitor visitor,
@@ -206,14 +203,12 @@ public class Allure1Plugin implements Reader {
         final String name = firstNonNull(source.getTitle(), source.getName(), "unknown test case");
 
         final List<Parameter> parameters = getParameters(source);
-        final Optional<ru.yandex.qatools.allure.model.Label> historyId = source.getLabels().stream()
-                .filter(label -> "historyId".equals(label.getName()))
-                .findAny();
-        dest.setLegacyHistoryId(
-                historyId.isPresent()
-                        ? historyId.get().getValue()
-                        : getLegacyHistoryId(String.format("%s#%s", testClass, name), parameters)
-        );
+        final Optional<ru.yandex.qatools.allure.model.Label> historyId = findLabel(source.getLabels(), "historyId");
+        if (historyId.isPresent()) {
+            dest.setHistoryId(historyId.get().getValue());
+        } else {
+            dest.setHistoryId(getHistoryId(String.format("%s#%s", testClass, name), parameters));
+        }
         dest.setUid(randomUid.get());
         dest.setName(name);
         dest.setFullName(String.format("%s.%s", testClass, testMethod));
@@ -232,20 +227,18 @@ public class Allure1Plugin implements Reader {
         if (!source.getSteps().isEmpty() || !source.getAttachments().isEmpty()) {
             final StageResult testStage = new StageResult();
             if (!source.getSteps().isEmpty()) {
-                testStage.setSteps(
-                        convertList(
-                                source.getSteps(),
-                                step -> convert(directory, visitor, step, status, dest.getStatusMessage(), dest.getStatusTrace())
-                        )
+                //@formatter:off
+                testStage.setSteps(convertList(
+                    source.getSteps(),
+                    step -> convert(directory, visitor, step, status, dest.getStatusMessage(), dest.getStatusTrace()))
                 );
+                //@formatter:on
             }
             if (!source.getAttachments().isEmpty()) {
-                testStage.setAttachments(
-                        convertList(
-                                source.getAttachments(),
-                                at -> convert(directory, visitor, at)
-                        )
-                );
+                testStage.setAttachments(convertList(
+                        source.getAttachments(),
+                        at -> convert(directory, visitor, at)
+                ));
             }
             testStage.setStatus(status);
             testStage.setStatusMessage(dest.getStatusMessage());
@@ -260,14 +253,12 @@ public class Allure1Plugin implements Reader {
         set.addAll(convertList(testSuite.getLabels(), this::convert));
         set.addAll(convertList(source.getLabels(), this::convert));
         dest.setLabels(new ArrayList<>(set));
-        dest.findAllLabels(ISSUE).forEach(
-                issue -> dest.getLinks().add(getLink(ISSUE, issue, getIssueUrl(issue, properties)))
+        dest.findAllLabels(ISSUE).forEach(issue ->
+                dest.getLinks().add(getLink(ISSUE, issue, getIssueUrl(issue, properties)))
         );
-        dest.findOneLabel("testId").ifPresent(
-                testId -> dest.getLinks().add(
-                        new Link().setName(testId).setType("tms")
-                                .setUrl(getTestCaseIdUrl(testId, properties))
-                )
+        dest.findOneLabel("testId").ifPresent(testId ->
+                dest.getLinks().add(new Link().setName(testId).setType("tms")
+                        .setUrl(getTestCaseIdUrl(testId, properties)))
         );
 
         //TestNG nested suite
@@ -302,29 +293,23 @@ public class Allure1Plugin implements Reader {
         final Status status = convert(s.getStatus());
         final Step current = new Step()
                 .setName(s.getTitle() == null ? s.getName() : s.getTitle())
-                .setTime(
-                        new Time()
-                                .setStart(s.getStart())
-                                .setStop(s.getStop())
-                                .setDuration(s.getStop() - s.getStart())
-                )
+                .setTime(new Time()
+                        .setStart(s.getStart())
+                        .setStop(s.getStop())
+                        .setDuration(s.getStop() - s.getStart()))
                 .setStatus(status)
-                .setSteps(
-                        convertList(
-                                s.getSteps(),
-                                step -> convert(source, visitor, step, testStatus, message, trace)
-                        )
-                )
-                .setAttachments(
-                        convertList(
-                                s.getAttachments(),
-                                attach -> convert(source, visitor, attach)
-                        )
+                .setSteps(convertList(
+                        s.getSteps(),
+                        step -> convert(source, visitor, step, testStatus, message, trace)
+                ))
+                .setAttachments(convertList(
+                        s.getAttachments(),
+                        attach -> convert(source, visitor, attach))
                 );
         //Copy test status details to each step set the same status
         if (Objects.equals(status, testStatus)) {
             current.setStatusMessage(message);
-            current.setStatusTrace(trace);
+            current.setStatusMessage(trace);
         }
         return current;
     }
@@ -344,35 +329,18 @@ public class Allure1Plugin implements Reader {
     private Attachment convert(final Path source,
                                final ResultsVisitor visitor,
                                final ru.yandex.qatools.allure.model.Attachment attachment) {
-        final String attachmentSource = attachment.getSource();
-
-        if (!isValidAttachmentFileName(attachmentSource)) {
-            visitor.error("Invalid attachment source is provided: " + attachmentSource);
-            return new Attachment()
-                    .setType(attachment.getType())
-                    .setName(attachment.getTitle())
-                    .setSize(0L);
-        }
-
-        final Path normalizedSource = source.normalize();
-        final Path attachmentFile = normalizedSource.resolve(attachmentSource).normalize();
-
-        if (attachmentFile.startsWith(normalizedSource)
-                && Files.isRegularFile(attachmentFile, LinkOption.NOFOLLOW_LINKS)) {
+        final Path attachmentFile = source.resolve(attachment.getSource());
+        if (Files.isRegularFile(attachmentFile)) {
             final Attachment found = visitor.visitAttachmentFile(attachmentFile);
             if (Objects.nonNull(attachment.getType())) {
                 found.setType(attachment.getType());
-                final String ext = getExtensionByMimeType(attachment.getType());
-                if (!ext.isEmpty()) {
-                    found.setSource(found.getUid() + "." + ext);
-                }
             }
             if (Objects.nonNull(attachment.getTitle())) {
                 found.setName(attachment.getTitle());
             }
             return found;
         } else {
-            visitor.error("Could not find attachment " + attachmentSource + " in directory " + normalizedSource);
+            visitor.error("Could not find attachment " + attachment.getSource() + " in directory " + source);
             return new Attachment()
                     .setType(attachment.getType())
                     .setName(attachment.getTitle())
@@ -380,6 +348,7 @@ public class Allure1Plugin implements Reader {
         }
     }
 
+    @SuppressWarnings("ReturnCount")
     public static Status convert(final ru.yandex.qatools.allure.model.Status status) {
         if (Objects.isNull(status)) {
             return Status.UNKNOWN;
@@ -423,7 +392,6 @@ public class Allure1Plugin implements Reader {
                 .filter(Objects::nonNull)
                 .filter(isHtmlDescription())
                 .map(Description::getValue)
-                .map(HtmlSanitizerUtils::sanitizeHtml)
                 .collect(Collectors.joining("</br>"));
     }
 
@@ -437,6 +405,13 @@ public class Allure1Plugin implements Reader {
                 .map(ru.yandex.qatools.allure.model.Label::getValue)
                 .findAny()
                 .orElse(null);
+    }
+
+    private Optional<ru.yandex.qatools.allure.model.Label> findLabel(
+            final List<ru.yandex.qatools.allure.model.Label> labels, final String labelName) {
+        return labels.stream()
+                .filter(label -> labelName.equals(label.getName()))
+                .findAny();
     }
 
     private boolean hasArgumentType(final ru.yandex.qatools.allure.model.Parameter parameter) {
@@ -490,8 +465,8 @@ public class Allure1Plugin implements Reader {
     }
 
     private Optional<TestSuiteResult> readXmlTestSuiteFile(final Path source) {
-        try (InputStream inputStream = Files.newInputStream(source)) {
-            return Optional.of(xmlMapper.readValue(inputStream, TestSuiteResult.class));
+        try (InputStream is = Files.newInputStream(source)) {
+            return Optional.of(xmlMapper.readValue(is, TestSuiteResult.class));
         } catch (IOException e) {
             LOGGER.error("Could not read xml result {}", source, e);
         }
@@ -499,8 +474,8 @@ public class Allure1Plugin implements Reader {
     }
 
     private Optional<TestSuiteResult> readJsonTestSuiteFile(final Path source) {
-        try (InputStream inputStream = Files.newInputStream(source)) {
-            return Optional.of(jsonMapper.readValue(inputStream, TestSuiteResult.class));
+        try (InputStream is = Files.newInputStream(source)) {
+            return Optional.of(jsonMapper.readValue(is, TestSuiteResult.class));
         } catch (IOException e) {
             LOGGER.error("Could not read json result {}", source, e);
             return Optional.empty();
@@ -512,14 +487,12 @@ public class Allure1Plugin implements Reader {
         return Stream.of(items)
                 .filter(Objects::nonNull)
                 .findFirst()
-                .orElseThrow(
-                        () -> new IllegalStateException(
-                                "firstNonNull method should have at least one non null parameter"
-                        )
-                );
+                .orElseThrow(() -> new IllegalStateException(
+                        "firstNonNull method should have at least one non null parameter"
+                ));
     }
 
-    private static String getLegacyHistoryId(final String name, final List<Parameter> parameters) {
+    private static String getHistoryId(final String name, final List<Parameter> parameters) {
         final MessageDigest digest = getMessageDigest();
         digest.update(name.getBytes(UTF_8));
         parameters.stream()
@@ -546,55 +519,20 @@ public class Allure1Plugin implements Reader {
         return environment;
     }
 
-    private static Properties propertiesToMap(final Map<String, String> target) {
-        return new Properties() {
-            @Override
-            public Object put(final Object key, final Object value) {
-                return target.put((String) key, (String) value);
-            }
-        };
-    }
-
-    private Map<String, String> readEnvironmentPropertiesUtf8(final Path envPropsFile)
-            throws CharacterCodingException, IOException {
-        final Map<String, String> utf8Items = new LinkedHashMap<>();
-        final CharsetDecoder decoder = UTF_8.newDecoder()
-                .onMalformedInput(CodingErrorAction.REPORT)
-                .onUnmappableCharacter(CodingErrorAction.REPORT);
-
-        try (InputStream envPropsStream = Files.newInputStream(envPropsFile);
-                InputStreamReader envPropsReader = new InputStreamReader(envPropsStream, decoder);
-                PushbackReader pushbackReader = new PushbackReader(envPropsReader, 1)) {
-
-            final int firstChar = pushbackReader.read();
-            if (firstChar != -1 && firstChar != '\uFEFF') {
-                pushbackReader.unread(firstChar);
-            }
-
-            propertiesToMap(utf8Items).load(pushbackReader);
-            return utf8Items;
-        }
-    }
-
     private Map<String, String> processEnvironmentProperties(final Path directory) {
         final Path envPropsFile = directory.resolve("environment.properties");
-        if (!Files.exists(envPropsFile)) {
-            return new LinkedHashMap<>();
-        }
-        try {
-            return readEnvironmentPropertiesUtf8(envPropsFile);
-        } catch (CharacterCodingException e) {
-            LOGGER.error("Failed to read {} as UTF-8, falling back to ISO-8859-1", envPropsFile, e);
-        } catch (IOException e) {
-            LOGGER.error("Could not read environment.properties file {}", envPropsFile, e);
-            return new LinkedHashMap<>();
-        }
-
         final Map<String, String> items = new LinkedHashMap<>();
-        try (InputStream inputStream = Files.newInputStream(envPropsFile)) {
-            propertiesToMap(items).load(inputStream);
-        } catch (IOException e) {
-            LOGGER.error("Could not read environment.properties file {}", envPropsFile, e);
+        if (Files.exists(envPropsFile)) {
+            try (InputStream is = Files.newInputStream(envPropsFile)) {
+                new Properties() {
+                    @Override
+                    public Object put(final Object key, final Object value) {
+                        return items.put((String) key, (String) value);
+                    }
+                }.load(is);
+            } catch (IOException e) {
+                LOGGER.error("Could not read environments.properties file " + envPropsFile, e);
+            }
         }
         return items;
     }
@@ -603,22 +541,14 @@ public class Allure1Plugin implements Reader {
         final Path envXmlFile = directory.resolve("environment.xml");
         final Map<String, String> items = new LinkedHashMap<>();
         if (Files.exists(envXmlFile)) {
-            try (InputStream envXmlInputStream = Files.newInputStream(envXmlFile)) {
-                xmlMapper
-                        .readValue(envXmlInputStream, ru.yandex.qatools.commons.model.Environment.class)
-                        .getParameter()
-                        .forEach(
-                                p -> items.put(p.getKey(), p.getValue())
-                        );
+            try (InputStream fis = Files.newInputStream(envXmlFile)) {
+                xmlMapper.readValue(fis, ru.yandex.qatools.commons.model.Environment.class).getParameter().forEach(p ->
+                        items.put(p.getKey(), p.getValue())
+                );
             } catch (Exception e) {
-                LOGGER.error("Could not read environment.xml file {}", envXmlFile.toAbsolutePath(), e);
+                LOGGER.error("Could not read environment.xml file " + envXmlFile.toAbsolutePath(), e);
             }
         }
         return items;
-    }
-
-    private static boolean isValidAttachmentFileName(final String fileName) {
-        return Objects.nonNull(fileName) && ATTACHMENT_SOURCE_PATTERN.matcher(fileName).matches();
-
     }
 }

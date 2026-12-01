@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2026 Qameta Software Inc
+ *  Copyright 2016-2024 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -18,7 +18,6 @@ package io.qameta.allure.history;
 import com.fasterxml.jackson.core.type.TypeReference;
 import io.qameta.allure.CommonJsonAggregator2;
 import io.qameta.allure.Reader;
-import io.qameta.allure.ReportStorage;
 import io.qameta.allure.context.JacksonContext;
 import io.qameta.allure.core.Configuration;
 import io.qameta.allure.core.LaunchResults;
@@ -57,16 +56,15 @@ public class HistoryPlugin extends CommonJsonAggregator2 implements Reader {
     private static final String HISTORY_BLOCK_NAME = "history";
     private static final String HISTORY_FILE_NAME = "history.json";
 
-    private static final TypeReference<Map<String, HistoryData>> HISTORY_TYPE = new TypeReference<Map<String, HistoryData>>() {
-    };
+    //@formatter:off
+    private static final TypeReference<Map<String, HistoryData>> HISTORY_TYPE =
+            new TypeReference<Map<String, HistoryData>>() {
+            };
+    //@formatter:on
+
 
     public HistoryPlugin() {
         super(HISTORY_BLOCK_NAME, HISTORY_FILE_NAME);
-    }
-
-    @Override
-    protected void writeData(final ReportStorage storage, final String name, final Object data) {
-        storage.addAdditionalJson(name, data);
     }
 
     @Override
@@ -108,8 +106,8 @@ public class HistoryPlugin extends CommonJsonAggregator2 implements Reader {
                 .findFirst();
 
         return prevItem.isPresent()
-                && target.equals(current.getStatus())
-                && !target.equals(prevItem.get().getStatus());
+               && target.equals(current.getStatus())
+               && !target.equals(prevItem.get().getStatus());
     }
 
     private boolean isFlaky(final HistoryItem current,
@@ -127,7 +125,7 @@ public class HistoryPlugin extends CommonJsonAggregator2 implements Reader {
                 .collect(Collectors.toList());
 
         return statuses.contains(Status.PASSED)
-                && statuses.indexOf(Status.PASSED) < statuses.lastIndexOf(Status.FAILED);
+               && statuses.indexOf(Status.PASSED) < statuses.lastIndexOf(Status.FAILED);
     }
 
     @Override
@@ -144,7 +142,7 @@ public class HistoryPlugin extends CommonJsonAggregator2 implements Reader {
                     ExecutorInfo::new
             );
             launch.getResults().stream()
-                    .filter(result -> Objects.nonNull(result.getRetryHash()))
+                    .filter(result -> Objects.nonNull(result.getHistoryId()))
                     .forEach(result -> updateHistory(history, result, executorInfo));
         });
         return history;
@@ -153,13 +151,12 @@ public class HistoryPlugin extends CommonJsonAggregator2 implements Reader {
     private void updateHistory(final Map<String, HistoryData> history,
                                final TestResult result,
                                final ExecutorInfo info) {
+        //@formatter:off
         final HistoryData data = history.computeIfAbsent(
-                result.getRetryHash(),
-                id -> Optional.ofNullable(result.getLegacyHistoryId())
-                        .map(history::get)
-                        .map(HistoryPlugin::copy)
-                        .orElseGet(() -> new HistoryData().setStatistic(new Statistic()))
+                result.getHistoryId(),
+                id -> new HistoryData().setStatistic(new Statistic())
         );
+        //@formatter:on
 
         data.getStatistic().update(result);
         if (!data.getItems().isEmpty()) {

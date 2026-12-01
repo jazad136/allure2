@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2026 Qameta Software Inc
+ *  Copyright 2016-2024 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -28,7 +28,6 @@ import io.qameta.allure.core.Configuration;
 import io.qameta.allure.core.LaunchResults;
 import io.qameta.allure.core.ResultsVisitor;
 import io.qameta.allure.csv.CsvExportCategory;
-import io.qameta.allure.entity.Label;
 import io.qameta.allure.entity.Status;
 import io.qameta.allure.entity.TestResult;
 import io.qameta.allure.tree.DefaultTreeLayer;
@@ -38,7 +37,6 @@ import io.qameta.allure.tree.Tree;
 import io.qameta.allure.tree.TreeLayer;
 import io.qameta.allure.tree.TreeWidgetData;
 import io.qameta.allure.tree.TreeWidgetItem;
-import io.qameta.allure.util.HtmlSanitizerUtils;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -59,35 +57,35 @@ import static io.qameta.allure.entity.TestResult.comparingByTimeAsc;
 import static io.qameta.allure.tree.TreeUtils.calculateStatisticByLeafs;
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
-import java.util.Optional;
 
 /**
  * Plugin that generates data for Categories tab.
  *
  * @since 2.0
  */
+@SuppressWarnings({"PMD.ExcessiveImports", "ClassDataAbstractionCoupling"})
 public class CategoriesPlugin extends CompositeAggregator2 implements Reader {
 
     public static final String CATEGORIES = "categories";
-    public static final String LABELS = "labels";
 
     public static final Category FAILED_TESTS = new Category().setName("Product defects");
+
     public static final Category BROKEN_TESTS = new Category().setName("Test defects");
-    
+
     public static final String JSON_FILE_NAME = "categories.json";
 
     public static final String CSV_FILE_NAME = "categories.csv";
 
-    private static final TypeReference<List<Category>> CATEGORIES_TYPE = new TypeReference<List<Category>>() {
-    };
+    //@formatter:off
+    private static final TypeReference<List<Category>> CATEGORIES_TYPE =
+        new TypeReference<List<Category>>() { };
+    //@formatter:on
 
     public CategoriesPlugin() {
-        super(
-                Arrays.asList(
-                        new EnrichDataAggregator(), new JsonAggregator(),
-                        new CsvExportAggregator(), new WidgetAggregator()
-                )
-        );
+        super(Arrays.asList(
+                new EnrichDataAggregator(), new JsonAggregator(),
+                new CsvExportAggregator(), new WidgetAggregator()
+        ));
     }
 
     @Override
@@ -99,9 +97,6 @@ public class CategoriesPlugin extends CompositeAggregator2 implements Reader {
         if (Files.exists(categoriesFile)) {
             try (InputStream is = Files.newInputStream(categoriesFile)) {
                 final List<Category> categories = context.getValue().readValue(is, CATEGORIES_TYPE);
-                categories.forEach(
-                        category -> category.setDescriptionHtml(HtmlSanitizerUtils.sanitizeHtml(category.getDescriptionHtml()))
-                );
                 visitor.visitExtra(CATEGORIES, categories);
             } catch (IOException e) {
                 visitor.error("Could not read categories file " + categoriesFile, e);
@@ -109,9 +104,12 @@ public class CategoriesPlugin extends CompositeAggregator2 implements Reader {
         }
     }
 
+    @SuppressWarnings("PMD.DefaultPackage")
     /* default */ static Tree<TestResult> getData(final List<LaunchResults> launchResults) {
 
+        // @formatter:off
         final Tree<TestResult> categories = new TestResultTree(CATEGORIES, CategoriesPlugin::groupByCategories);
+        // @formatter:on
 
         launchResults.stream()
                 .map(LaunchResults::getResults)
@@ -120,55 +118,26 @@ public class CategoriesPlugin extends CompositeAggregator2 implements Reader {
                 .forEach(categories::add);
         return categories;
     }
-    static void addCategoriesForResultsAndResultLabels(final List<LaunchResults> launchesResults) { 
-        launchesResults.forEach(launch -> {
-            final List<Category> categories = launch.getExtra(CATEGORIES, Collections::emptyList);
-            
-            launch.getResults().forEach(result -> {
-                final List<Category> resultCategories = result.getExtraBlock(CATEGORIES, new ArrayList<>());
-                categories.stream()
-                        .filter(category -> matches(result, category))
-                        .findFirst()
-                        .ifPresent(resultCategories::add);
-                if (resultCategories.isEmpty()) {
-                    addDefaultLabelCategories(result, resultCategories);
-                }
-            });
-        });
-    }
+
+    @SuppressWarnings("PMD.DefaultPackage")
     /* default */ static void addCategoriesForResults(final List<LaunchResults> launchesResults) {
         launchesResults.forEach(launch -> {
             final List<Category> categories = launch.getExtra(CATEGORIES, Collections::emptyList);
             launch.getResults().forEach(result -> {
                 final List<Category> resultCategories = result.getExtraBlock(CATEGORIES, new ArrayList<>());
-                categories.stream()
-                        .filter(category -> matches(result, category))
-                        .findFirst()
-                        .ifPresent(resultCategories::add);
-                if (resultCategories.isEmpty()) {
-                    addDefaultCategory(result, resultCategories);
+                categories.forEach(category -> {
+                    if (matches(result, category)) {
+                        resultCategories.add(category);
+                    }
+                });
+                if (resultCategories.isEmpty() && Status.FAILED.equals(result.getStatus())) {
+                    result.getExtraBlock(CATEGORIES, new ArrayList<Category>()).add(FAILED_TESTS);
+                }
+                if (resultCategories.isEmpty() && Status.BROKEN.equals(result.getStatus())) {
+                    result.getExtraBlock(CATEGORIES, new ArrayList<Category>()).add(BROKEN_TESTS);
                 }
             });
         });
-    }
-
-    private static void addDefaultLabelCategories(final TestResult result, final List<Category> categories) {
-        for(Label label : result.getLabels()) { 
-            if("acctValueStream".equalsIgnoreCase(label.getName())) { 
-                categories.add(new Category().setName("By Accounting Value Stream")
-                        .setGroupByLabel("acctValueStream")
-                        .setGroupByLabelValue(label.getValue()));
-            }
-        }
-        // skip the Product defects and Test defects categories
-    }
-    private static void addDefaultCategory(final TestResult result, final List<Category> categories) {
-        if (Status.FAILED.equals(result.getStatus())) {
-            categories.add(FAILED_TESTS);
-        }
-        if (Status.BROKEN.equals(result.getStatus())) {
-            categories.add(BROKEN_TESTS);
-        }
     }
 
     protected static List<TreeLayer> groupByCategories(final TestResult testResult) {
@@ -178,59 +147,26 @@ public class CategoriesPlugin extends CompositeAggregator2 implements Reader {
                 .map(Category::getName)
                 .collect(Collectors.toSet());
         final TreeLayer categoriesLayer = new DefaultTreeLayer(categories);
-        final TreeLayer messageLayer = new DefaultTreeLayer(getValueStreamCategoryHeader(testResult));
-        
+        final TreeLayer messageLayer = new DefaultTreeLayer(testResult.getStatusMessage());
         return Arrays.asList(categoriesLayer, messageLayer);
     }
 
-    static String getValueStreamCategoryHeader(TestResult testResult) { 
-        Optional<Label> vStreamLabel = testResult.getLabels().stream()
-                .filter(lbl -> "acctValueStream".equals(lbl.getName()))
-                .findFirst();
-        if(vStreamLabel.isPresent())
-            return vStreamLabel.get().getValue();
-        else
-            return "No Accounting Value Stream";
-    }
-    static String stripAnsi(final String input) {
-        return input == null ? null : input.replaceAll("\u001B\\[[0-9;]*[a-zA-Z]", "");
-    }
-
+    @SuppressWarnings("CyclomaticComplexity")
     public static boolean matches(final TestResult result, final Category category) {
-        final String cleanMessage = stripAnsi(result.getStatusMessage());
-        final String cleanTrace = stripAnsi(result.getStatusTrace());
-
         final boolean matchesStatus = category.getMatchedStatuses().isEmpty()
-                || nonNull(result.getStatus())
-                        && category.getMatchedStatuses().contains(result.getStatus());
+                                      || nonNull(result.getStatus())
+                                         && category.getMatchedStatuses().contains(result.getStatus());
         final boolean matchesMessage = isNull(category.getMessageRegex())
-                || nonNull(cleanMessage)
-                        && matches(cleanMessage, category.getMessageRegex());
+                                       || nonNull(result.getStatusMessage())
+                                          && matches(result.getStatusMessage(), category.getMessageRegex());
         final boolean matchesTrace = isNull(category.getTraceRegex())
-                || nonNull(cleanTrace)
-                        && matches(cleanTrace, category.getTraceRegex());
+                                     || nonNull(result.getStatusTrace())
+                                        && matches(result.getStatusTrace(), category.getTraceRegex());
         final boolean matchesFlaky = isNull(category.getFlaky())
-                || result.isFlaky() == category.getFlaky();
-        // also find by group by label.
-        final boolean matchesGroupBy = isNull(category.getGroupByLabel())
-                || matchesOneOf(result.getLabels(), category.getGroupByLabel(), category.getGroupByLabelValue());
-
-        return matchesStatus && matchesMessage && matchesTrace && matchesFlaky && matchesGroupBy;
+                                     || result.isFlaky() == category.getFlaky();
+        return matchesStatus && matchesMessage && matchesTrace && matchesFlaky;
     }
 
-    private static boolean matchesOneOf(final List<Label> labels, final String labelPattern, final String labelValuePattern) { 
-        if(labelPattern != null && labelValuePattern != null) {
-            for(Label label : labels) {
-                String labelName = label.getName();
-                String labelValue = label.getValue();
-                if(Pattern.compile(labelPattern, Pattern.DOTALL).matcher(labelName).matches()
-                && Pattern.compile(labelValuePattern, Pattern.DOTALL).matcher(labelValue).matches())
-                    return true;
-            }
-        }
-        
-        return false;
-    }
     private static boolean matches(final String message, final String pattern) {
         return Pattern.compile(pattern, Pattern.DOTALL).matcher(message).matches();
     }
@@ -251,7 +187,7 @@ public class CategoriesPlugin extends CompositeAggregator2 implements Reader {
         public void aggregate(final Configuration configuration,
                               final List<LaunchResults> launchesResults,
                               final ReportStorage storage) {
-            addCategoriesForResultsAndResultLabels(launchesResults);
+            addCategoriesForResults(launchesResults);
         }
     }
 

@@ -1,189 +1,127 @@
+@import "./variables.scss";
+
 @mixin status-bg() {
   &_status_failed {
-    background: var(--color-status-failed-bg-subtle);
+    background: $background-failed;
   }
   &_status_broken {
-    background: var(--color-status-broken-bg-subtle);
+    background: $background-broken;
   }
   &_status_passed {
-    background: var(--color-status-passed-bg-subtle);
+    background: $background-passed;
   }
   &_status_skipped {
-    background: var(--color-status-skipped-bg-subtle);
+    background: $background-skipped;
   }
   &_status_unknown {
-    background: var(--color-status-unknown-bg-subtle);
+    background: $background-unknown;
   }
 }
 
 @mixin status-bg-bright-before() {
   &_status_failed::before {
-    background: var(--color-status-failed-bg);
+    background: $color-failed;
   }
   &_status_broken::before {
-    background: var(--color-status-broken-bg);
+    background: $color-broken;
   }
   &_status_passed::before {
-    background: var(--color-status-passed-bg);
+    background: $color-passed;
   }
   &_status_skipped::before {
-    background: var(--color-status-skipped-bg);
+    background: $color-skipped;
   }
   &_status_unknown::before {
-    background: var(--color-status-unknown-bg);
+    background: $color-unknown;
   }
 }
 
 @mixin status-bg-light() {
   &_status_failed {
-    background: var(--color-status-failed-bg-subtle);
+    background: $background-light-failed;
   }
   &_status_broken {
-    background: var(--color-status-broken-bg-subtle);
+    background: $background-light-broken;
   }
   &_status_passed {
-    background: var(--color-status-passed-bg-subtle);
+    background: $background-light-passed;
   }
   &_status_skipped {
-    background: var(--color-status-skipped-bg-subtle);
+    background: $background-light-skipped;
   }
   &_status_unknown {
-    background: var(--color-status-unknown-bg-subtle);
+    background: $background-light-unknown;
   }
 }
 
 @mixin status-bg-bright() {
   &_status_failed {
-    background: var(--color-status-failed-bg);
-    color: var(--color-status-failed-on-bg);
+    background: $color-failed;
   }
   &_status_broken {
-    background: var(--color-status-broken-bg);
-    color: var(--color-status-broken-on-bg);
+    background: $color-broken;
   }
   &_status_passed {
-    background: var(--color-status-passed-bg);
-    color: var(--color-status-passed-on-bg);
+    background: $color-passed;
   }
   &_status_skipped {
-    background: var(--color-status-skipped-bg);
-    color: var(--color-status-skipped-on-bg);
+    background: $color-skipped;
   }
   &_status_unknown {
-    background: var(--color-status-unknown-bg);
-    color: var(--color-status-unknown-on-bg);
+    background: $color-unknown;
   }
 }
 
 @mixin status-border() {
   &_status_failed {
-    border-color: var(--color-status-failed-border);
+    border-color: $color-failed;
   }
   &_status_broken {
-    border-color: var(--color-status-broken-border);
+    border-color: $color-broken;
   }
   &_status_passed {
-    border-color: var(--color-status-passed-border);
+    border-color: $color-passed;
   }
   &_status_skipped {
-    border-color: var(--color-status-skipped-border);
+    border-color: $color-skipped;
   }
   &_status_unknown {
-    border-color: var(--color-status-unknown-border);
+    border-color: $color-unknown;
   }
 }
 
 @mixin status-text() {
   &_status_failed {
-    color: var(--color-status-failed-text);
+    color: $color-failed;
   }
   &_status_broken {
-    color: var(--color-status-broken-text);
+    color: $color-broken;
   }
   &_status_passed {
-    color: var(--color-status-passed-text);
+    color: $color-passed;
   }
   &_status_skipped {
-    color: var(--color-status-skipped-text);
+    color: $color-skipped;
   }
   &_status_unknown {
-    color: var(--color-status-unknown-text);
+    color: $color-unknown;
   }
 }
 
 @mixin status-fill() {
   &_status_failed {
-    fill: var(--color-status-failed-chart);
+    fill: $color-failed;
   }
   &_status_broken {
-    fill: var(--color-status-broken-chart);
+    fill: $color-broken;
   }
   &_status_passed {
-    fill: var(--color-status-passed-chart);
+    fill: $color-passed;
   }
   &_status_skipped {
-    fill: var(--color-status-skipped-chart);
+    fill: $color-skipped;
   }
   &_status_unknown {
-    fill: var(--color-status-unknown-chart);
-  }
-}
-
-@mixin status-chart-bg() {
-  &_status_failed {
-    background: var(--color-status-failed-chart);
-  }
-  &_status_broken {
-    background: var(--color-status-broken-chart);
-  }
-  &_status_passed {
-    background: var(--color-status-passed-chart);
-  }
-  &_status_skipped {
-    background: var(--color-status-skipped-chart);
-  }
-  &_status_unknown {
-    background: var(--color-status-unknown-chart);
-  }
-}
-
-@mixin status-chart-fill() {
-  &_status_failed {
-    fill: var(--color-status-failed-chart-fill);
-  }
-  &_status_broken {
-    fill: var(--color-status-broken-chart-fill);
-  }
-  &_status_passed {
-    fill: var(--color-status-passed-chart-fill);
-  }
-  &_status_skipped {
-    fill: var(--color-status-skipped-chart-fill);
-  }
-  &_status_unknown {
-    fill: var(--color-status-unknown-chart-fill);
-  }
-}
-
-@mixin status-chart-fill-bg() {
-  &_status_failed {
-    background: var(--color-status-failed-chart-fill);
-    color: var(--color-status-failed-on-bg);
-  }
-  &_status_broken {
-    background: var(--color-status-broken-chart-fill);
-    color: var(--color-status-broken-on-bg);
-  }
-  &_status_passed {
-    background: var(--color-status-passed-chart-fill);
-    color: var(--color-status-passed-on-bg);
-  }
-  &_status_skipped {
-    background: var(--color-status-skipped-chart-fill);
-    color: var(--color-status-skipped-on-bg);
-  }
-  &_status_unknown {
-    background: var(--color-status-unknown-chart-fill);
-    color: var(--color-status-unknown-on-bg);
+    fill: $color-unknown;
   }
 }
