@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2026 Jonathan Saddler
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -15,9 +15,6 @@
  */
 package io.qameta.allure;
 
-import lombok.Data;
-import lombok.experimental.Accessors;
-
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,11 +22,19 @@ import java.util.List;
 /**
  * @author charlie (Dmitry Baev).
  */
-@Data
-@Accessors(chain = true)
 public class CommandlineConfig implements Serializable {
-
     private static final long serialVersionUID = 1L;
-
     protected List<String> plugins = new ArrayList<>();
+
+    public List<String> getPlugins() {
+        return this.plugins;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public CommandlineConfig setPlugins(final List<String> plugins) {
+        this.plugins = plugins;
+        return this;
+    }
 }
