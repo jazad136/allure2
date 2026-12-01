@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2016-2026 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -161,12 +161,14 @@ class Allure2PluginTest {
                 .describedAs("Test cases is not found")
                 .hasSize(2);
 
-        testResults.forEach(testResult -> assertThat(testResult.getAfterStages())
-                .hasSize(1)
-                .flatExtracting(StageResult::getAttachments)
-                .hasSize(1)
-                .extracting(Attachment::getName)
-                .containsExactly("String attachment in after"));
+        testResults.forEach(
+                testResult -> assertThat(testResult.getAfterStages())
+                        .hasSize(1)
+                        .flatExtracting(StageResult::getAttachments)
+                        .hasSize(1)
+                        .extracting(Attachment::getName)
+                        .containsExactly("String attachment in after")
+        );
 
     }
 

@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2016-2026 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -16,8 +16,6 @@
 package io.qameta.allure.history;
 
 import io.qameta.allure.entity.Statistic;
-import lombok.Data;
-import lombok.experimental.Accessors;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -26,12 +24,32 @@ import java.util.List;
 /**
  * @author charlie (Dmitry Baev).
  */
-@Data
-@Accessors(chain = true)
 public class HistoryData implements Serializable {
-
     private static final long serialVersionUID = 1L;
-
     protected Statistic statistic = new Statistic();
     protected List<HistoryItem> items = new ArrayList<>();
+
+    public Statistic getStatistic() {
+        return this.statistic;
+    }
+
+    public List<HistoryItem> getItems() {
+        return this.items;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public HistoryData setStatistic(final Statistic statistic) {
+        this.statistic = statistic;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public HistoryData setItems(final List<HistoryItem> items) {
+        this.items = items;
+        return this;
+    }
 }

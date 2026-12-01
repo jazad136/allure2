@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2016-2026 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -52,7 +52,9 @@ public class ReportWebGenerator {
     private static final String TEXT_JAVASCRIPT = "text/javascript";
     private static final String TEXT_CSS = "text/css";
 
-    @SuppressWarnings({"ExecutableStatementCount", "PMD.NcssCount"})
+    @SuppressWarnings({"ExecutableStatementCount"
+            //    	, "PMD.NcssCount"
+    })
     public void generate(final Configuration configuration,
                          final ReportStorage reportStorage,
                          final Path outputDirectory) {
@@ -82,10 +84,12 @@ public class ReportWebGenerator {
             config.getJsFiles().forEach(jsFile -> {
                 final Path jsFilePath = pluginFiles.remove(jsFile);
                 if (inline) {
-                    jsFiles.add(dataBase64(
-                            TEXT_JAVASCRIPT,
-                            jsFilePath
-                    ));
+                    jsFiles.add(
+                            dataBase64(
+                                    TEXT_JAVASCRIPT,
+                                    jsFilePath
+                            )
+                    );
                 } else {
                     final String key = pluginFileKey(config, jsFile);
                     jsFiles.add(key);
@@ -96,10 +100,12 @@ public class ReportWebGenerator {
             config.getCssFiles().forEach(cssFile -> {
                 final Path cssFilePath = pluginFiles.remove(cssFile);
                 if (inline) {
-                    cssFiles.add(dataBase64(
-                            TEXT_CSS,
-                            cssFilePath
-                    ));
+                    cssFiles.add(
+                            dataBase64(
+                                    TEXT_CSS,
+                                    cssFilePath
+                            )
+                    );
                 } else {
                     final String key = pluginFileKey(config, cssFile);
                     cssFiles.add(key);
@@ -109,7 +115,8 @@ public class ReportWebGenerator {
 
             pluginFiles.forEach((key, path) -> {
                 final String pluginFileKey = pluginFileKey(config, key);
-                write(outputDirectory,
+                write(
+                        outputDirectory,
                         pluginFileKey,
                         path
                 );
@@ -126,7 +133,6 @@ public class ReportWebGenerator {
             final Template template = context.getValue().getTemplate("index.html.ftl");
             final Map<String, Object> dataModel = new HashMap<>();
 
-
             final String faviconUrl = inline ? dataBase64("image/x-icon", FAVICON_ICO) : FAVICON_ICO;
             if (!inline) {
                 write(outputDirectory, FAVICON_ICO, readResource(FAVICON_ICO));
@@ -137,8 +143,10 @@ public class ReportWebGenerator {
             dataModel.put("jsUrls", jsFiles);
 
             if (inline) {
-                final Map<String, String> reportDataFiles = new HashMap<>(((InMemoryReportStorage) reportStorage)
-                        .getReportDataFiles());
+                final Map<String, String> reportDataFiles = new HashMap<>(
+                        ((InMemoryReportStorage) reportStorage)
+                                .getReportDataFiles()
+                );
 
                 dataModel.put("reportDataFiles", reportDataFiles);
             }
@@ -162,13 +170,14 @@ public class ReportWebGenerator {
     private static String pluginFileKey(final PluginConfiguration config, final String cssFile) {
         return "plugin/" + config.getId() + "/" + cssFile;
     }
-
+    @SuppressWarnings("PMD.ExceptionAsFlowControl")
     private static byte[] readResource(final String resourceName) {
         try (InputStream is = Thread.currentThread()
                 .getContextClassLoader().getResourceAsStream(resourceName)) {
             if (Objects.isNull(is)) {
                 throw new ReportGenerationException(
-                        String.format("Resource %s not found", resourceName));
+                        String.format("Resource %s not found", resourceName)
+                );
             }
             return IOUtils.toByteArray(is);
         } catch (IOException e) {

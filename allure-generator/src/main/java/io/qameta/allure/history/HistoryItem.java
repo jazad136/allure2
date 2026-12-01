@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2016-2026 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -17,8 +17,6 @@ package io.qameta.allure.history;
 
 import io.qameta.allure.entity.Status;
 import io.qameta.allure.entity.Time;
-import lombok.Data;
-import lombok.experimental.Accessors;
 
 import java.io.Serializable;
 import java.util.Comparator;
@@ -30,12 +28,8 @@ import static java.util.Comparator.nullsFirst;
 /**
  * @author charlie (Dmitry Baev).
  */
-@Data
-@Accessors(chain = true)
 public class HistoryItem implements Serializable {
-
     private static final long serialVersionUID = 1L;
-
     protected String uid;
     protected String reportUrl;
     protected Status status;
@@ -47,8 +41,66 @@ public class HistoryItem implements Serializable {
     }
 
     public static Comparator<HistoryItem> comparingByTimeAsc() {
-        return comparing(HistoryItem::getTime,
-                nullsFirst(comparing(Time::getStart, nullsFirst(naturalOrder())))
-        );
+        return comparing(HistoryItem::getTime, nullsFirst(comparing(Time::getStart, nullsFirst(naturalOrder()))));
+    }
+
+    public String getUid() {
+        return this.uid;
+    }
+
+    public String getReportUrl() {
+        return this.reportUrl;
+    }
+
+    public Status getStatus() {
+        return this.status;
+    }
+
+    public String getStatusDetails() {
+        return this.statusDetails;
+    }
+
+    public Time getTime() {
+        return this.time;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public HistoryItem setUid(final String uid) {
+        this.uid = uid;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public HistoryItem setReportUrl(final String reportUrl) {
+        this.reportUrl = reportUrl;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public HistoryItem setStatus(final Status status) {
+        this.status = status;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public HistoryItem setStatusDetails(final String statusDetails) {
+        this.statusDetails = statusDetails;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public HistoryItem setTime(final Time time) {
+        this.time = time;
+        return this;
     }
 }

@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2016-2026 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -18,23 +18,77 @@ package io.qameta.allure.status;
 import io.qameta.allure.entity.Status;
 import io.qameta.allure.entity.Time;
 import io.qameta.allure.severity.SeverityLevel;
-import lombok.Data;
-import lombok.experimental.Accessors;
 
 import java.io.Serializable;
 
 /**
  * @author charlie (Dmitry Baev).
  */
-@Data
-@Accessors(chain = true)
 public class StatusChartData implements Serializable {
-
     private static final long serialVersionUID = 1L;
-
     protected String uid;
     protected String name;
     protected Time time;
     protected Status status;
     protected SeverityLevel severity;
+
+    public String getUid() {
+        return this.uid;
+    }
+
+    public String getName() {
+        return this.name;
+    }
+
+    public Time getTime() {
+        return this.time;
+    }
+
+    public Status getStatus() {
+        return this.status;
+    }
+
+    public SeverityLevel getSeverity() {
+        return this.severity;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public StatusChartData setUid(final String uid) {
+        this.uid = uid;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public StatusChartData setName(final String name) {
+        this.name = name;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public StatusChartData setTime(final Time time) {
+        this.time = time;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public StatusChartData setStatus(final Status status) {
+        this.status = status;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public StatusChartData setSeverity(final SeverityLevel severity) {
+        this.severity = severity;
+        return this;
+    }
 }

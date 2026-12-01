@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2016-2026 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -63,7 +63,11 @@ import static java.util.Objects.nonNull;
  *
  * @since 2.0
  */
-@SuppressWarnings({"PMD.ExcessiveImports", "ClassDataAbstractionCoupling"})
+@SuppressWarnings(
+    {
+            //    "PMD.ExcessiveImports", 
+            "ClassDataAbstractionCoupling"}
+)
 public class CategoriesPlugin extends CompositeAggregator2 implements Reader {
 
     public static final String CATEGORIES = "categories";
@@ -82,10 +86,12 @@ public class CategoriesPlugin extends CompositeAggregator2 implements Reader {
     //@formatter:on
 
     public CategoriesPlugin() {
-        super(Arrays.asList(
-                new EnrichDataAggregator(), new JsonAggregator(),
-                new CsvExportAggregator(), new WidgetAggregator()
-        ));
+        super(
+                Arrays.asList(
+                        new EnrichDataAggregator(), new JsonAggregator(),
+                        new CsvExportAggregator(), new WidgetAggregator()
+                )
+        );
     }
 
     @Override
@@ -104,7 +110,7 @@ public class CategoriesPlugin extends CompositeAggregator2 implements Reader {
         }
     }
 
-    @SuppressWarnings("PMD.DefaultPackage")
+    //    @SuppressWarnings("PMD.DefaultPackage")
     /* default */ static Tree<TestResult> getData(final List<LaunchResults> launchResults) {
 
         // @formatter:off
@@ -119,7 +125,7 @@ public class CategoriesPlugin extends CompositeAggregator2 implements Reader {
         return categories;
     }
 
-    @SuppressWarnings("PMD.DefaultPackage")
+    //    @SuppressWarnings("PMD.DefaultPackage")
     /* default */ static void addCategoriesForResults(final List<LaunchResults> launchesResults) {
         launchesResults.forEach(launch -> {
             final List<Category> categories = launch.getExtra(CATEGORIES, Collections::emptyList);
@@ -151,22 +157,22 @@ public class CategoriesPlugin extends CompositeAggregator2 implements Reader {
         return Arrays.asList(categoriesLayer, messageLayer);
     }
 
-    @SuppressWarnings("CyclomaticComplexity")
+    //    @SuppressWarnings("CyclomaticComplexity")
     public static boolean matches(final TestResult result, final Category category) {
         final boolean matchesStatus = category.getMatchedStatuses().isEmpty()
-                                      || nonNull(result.getStatus())
-                                         && category.getMatchedStatuses().contains(result.getStatus());
+                || nonNull(result.getStatus())
+                        && category.getMatchedStatuses().contains(result.getStatus());
         final boolean matchesMessage = isNull(category.getMessageRegex())
-                                       || nonNull(result.getStatusMessage())
-                                          && matches(result.getStatusMessage(), category.getMessageRegex());
+                || nonNull(result.getStatusMessage())
+                        && matches(result.getStatusMessage(), category.getMessageRegex());
         final boolean matchesTrace = isNull(category.getTraceRegex())
-                                     || nonNull(result.getStatusTrace())
-                                        && matches(result.getStatusTrace(), category.getTraceRegex());
+                || nonNull(result.getStatusTrace())
+                        && matches(result.getStatusTrace(), category.getTraceRegex());
         final boolean matchesFlaky = isNull(category.getFlaky())
-                                     || result.isFlaky() == category.getFlaky();
+                || result.isFlaky() == category.getFlaky();
         return matchesStatus && matchesMessage && matchesTrace && matchesFlaky;
     }
-
+    @SuppressWarnings("PMD.UnusedPrivateMethod")
     private static boolean matches(final String message, final String pattern) {
         return Pattern.compile(pattern, Pattern.DOTALL).matcher(message).matches();
     }

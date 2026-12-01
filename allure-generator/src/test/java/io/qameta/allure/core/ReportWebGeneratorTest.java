@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2016-2026 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -30,7 +30,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class ReportWebGeneratorTest {
 
-    @SetEnvironmentVariable(key = "ALLURE_NO_ANALYTICS", value = "true")
+    @SetEnvironmentVariable(
+            key = "ALLURE_NO_ANALYTICS",
+            value = "true"
+    )
     @Test
     void shouldDisableAnalytics(@TempDir final Path tempDirectory) {
         final Configuration configuration = ConfigurationBuilder.empty().build();

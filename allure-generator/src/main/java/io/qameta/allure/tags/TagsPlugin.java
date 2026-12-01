@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2016-2026 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -38,7 +38,7 @@ import java.util.stream.Collectors;
  */
 public class TagsPlugin implements Aggregator2 {
 
-    private static final Pattern LABEL_TAG = Pattern.compile("^@?allure\\.label\\.(?<name>.+)[:=](?<value>.+)$");
+    private static final Pattern LABEL_TAG = Pattern.compile("^@?allure\\.label\\.(?<name>.+)[:=](?<value>.+)");
 
     public static final String TAGS_BLOCK_NAME = "tags";
 
@@ -83,9 +83,11 @@ public class TagsPlugin implements Aggregator2 {
         if (label.matches()) {
             final String name = label.group("name");
             final String value = label.group("value");
-            return Optional.of(new Label()
-                    .setName(name)
-                    .setValue(value.replace("_", " ")));
+            return Optional.of(
+                    new Label()
+                            .setName(name)
+                            .setValue(value.replace("_", " "))
+            );
         }
         return Optional.empty();
     }

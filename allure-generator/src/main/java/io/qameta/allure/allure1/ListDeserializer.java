@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2016-2026 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -56,9 +56,9 @@ public class ListDeserializer extends CollectionDeserializer {
 
         JsonDeserializer<Object> valueDes = _valueDeserializer;
         final TypeDeserializer typeDeser = _valueTypeDeserializer;
-        CollectionReferringAccumulator referringAccumulator =
-                (valueDes.getObjectIdReader() == null) ? null :
-                        new CollectionReferringAccumulator(_containerType.getContentType().getRawClass(), result);
+        CollectionReferringAccumulator referringAccumulator = (valueDes.getObjectIdReader() == null)
+                ? null
+                : new CollectionReferringAccumulator(_containerType.getContentType().getRawClass(), result);
 
         JsonToken t;
         while ((t = p.nextToken()) != JsonToken.END_ARRAY) {
@@ -99,7 +99,8 @@ public class ListDeserializer extends CollectionDeserializer {
 
     @Override
     public CollectionDeserializer createContextual(final DeserializationContext ctxt,
-                                                   final BeanProperty property) throws JsonMappingException {
+                                                   final BeanProperty property)
+            throws JsonMappingException {
         return new ListDeserializer(super.createContextual(ctxt, property));
     }
 }

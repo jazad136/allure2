@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2016-2026 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -16,18 +16,12 @@
 package io.qameta.allure.prometheus;
 
 import io.qameta.allure.metric.MetricLine;
-import lombok.Data;
-import lombok.experimental.Accessors;
 
 /**
  * @author charlie (Dmitry Baev).
  */
-@Data
-@Accessors(chain = true)
 public class PrometheusMetricLine implements MetricLine {
-
     private static final long serialVersionUID = 1L;
-
     private final String name;
     private final String key;
     private final String value;
@@ -35,12 +29,7 @@ public class PrometheusMetricLine implements MetricLine {
 
     @Override
     public String asString() {
-        return String.format("%s_%s%s %s",
-                getName(),
-                normalize(getKey()),
-                normalizeLabels(getLabels()),
-                getValue()
-        );
+        return String.format("%s_%s%s %s", getName(), normalize(getKey()), normalizeLabels(getLabels()), getValue());
     }
 
     public static String normalize(final String string) {
@@ -49,5 +38,28 @@ public class PrometheusMetricLine implements MetricLine {
 
     private String normalizeLabels(final String labels) {
         return labels == null ? "" : "{" + labels + "}";
+    }
+
+    public PrometheusMetricLine(final String name, final String key, final String value, final String labels) {
+        this.name = name;
+        this.key = key;
+        this.value = value;
+        this.labels = labels;
+    }
+
+    public String getName() {
+        return this.name;
+    }
+
+    public String getKey() {
+        return this.key;
+    }
+
+    public String getValue() {
+        return this.value;
+    }
+
+    public String getLabels() {
+        return this.labels;
     }
 }

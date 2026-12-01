@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2016-2026 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -16,20 +16,38 @@
 package io.qameta.allure.ga;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.Data;
-import lombok.experimental.Accessors;
 
 import java.util.List;
 
 /**
  * @author charlie (Dmitry Baev).
  */
-@Data
-@Accessors(chain = true)
 public class GaRequest {
-
     @JsonProperty("client_id")
     private String clientId;
     private List<GaEvent> events;
 
+    public String getClientId() {
+        return this.clientId;
+    }
+
+    public List<GaEvent> getEvents() {
+        return this.events;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public GaRequest setClientId(final String clientId) {
+        this.clientId = clientId;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public GaRequest setEvents(final List<GaEvent> events) {
+        this.events = events;
+        return this;
+    }
 }

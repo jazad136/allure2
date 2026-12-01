@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2016-2026 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -62,7 +62,6 @@ public class HistoryPlugin extends CommonJsonAggregator2 implements Reader {
             };
     //@formatter:on
 
-
     public HistoryPlugin() {
         super(HISTORY_BLOCK_NAME, HISTORY_FILE_NAME);
     }
@@ -106,8 +105,8 @@ public class HistoryPlugin extends CommonJsonAggregator2 implements Reader {
                 .findFirst();
 
         return prevItem.isPresent()
-               && target.equals(current.getStatus())
-               && !target.equals(prevItem.get().getStatus());
+                && target.equals(current.getStatus())
+                && !target.equals(prevItem.get().getStatus());
     }
 
     private boolean isFlaky(final HistoryItem current,
@@ -125,7 +124,7 @@ public class HistoryPlugin extends CommonJsonAggregator2 implements Reader {
                 .collect(Collectors.toList());
 
         return statuses.contains(Status.PASSED)
-               && statuses.indexOf(Status.PASSED) < statuses.lastIndexOf(Status.FAILED);
+                && statuses.indexOf(Status.PASSED) < statuses.lastIndexOf(Status.FAILED);
     }
 
     @Override

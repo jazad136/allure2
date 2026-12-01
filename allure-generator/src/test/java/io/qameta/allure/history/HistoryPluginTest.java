@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2016-2026 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -48,9 +48,11 @@ class HistoryPluginTest {
 
         extra.put(HISTORY_BLOCK_NAME, historyDataMap);
         TestResult testResult = createTestResult(FAILED, historyId, 100, 101);
-        new HistoryPlugin().getData(singletonList(
-                createLaunchResults(extra, testResult)
-        ));
+        new HistoryPlugin().getData(
+                singletonList(
+                        createLaunchResults(extra, testResult)
+                )
+        );
         assertThat(testResult.isNewFailed()).isTrue();
         assertThat(testResult.isFlaky()).isFalse();
         assertThat(testResult.isNewPassed()).isFalse();
@@ -68,9 +70,11 @@ class HistoryPluginTest {
 
         extra.put(HISTORY_BLOCK_NAME, historyDataMap);
         TestResult testResult = createTestResult(Status.BROKEN, historyId, 100, 101);
-        new HistoryPlugin().getData(singletonList(
-                createLaunchResults(extra, testResult)
-        ));
+        new HistoryPlugin().getData(
+                singletonList(
+                        createLaunchResults(extra, testResult)
+                )
+        );
         assertThat(testResult.isNewFailed()).isFalse();
         assertThat(testResult.isFlaky()).isFalse();
         assertThat(testResult.isNewPassed()).isFalse();
@@ -89,9 +93,11 @@ class HistoryPluginTest {
 
         extra.put(HISTORY_BLOCK_NAME, historyDataMap);
         TestResult testResult = createTestResult(FAILED, historyId, 100, 101);
-        new HistoryPlugin().getData(singletonList(
-                createLaunchResults(extra, testResult)
-        ));
+        new HistoryPlugin().getData(
+                singletonList(
+                        createLaunchResults(extra, testResult)
+                )
+        );
         assertThat(testResult.isNewFailed()).isTrue();
         assertThat(testResult.isFlaky()).isTrue();
         assertThat(testResult.isNewPassed()).isFalse();
@@ -103,15 +109,17 @@ class HistoryPluginTest {
         String historyId = UUID.randomUUID().toString();
         final Map<String, Object> extra = new HashMap<>();
         final Map<String, HistoryData> historyDataMap = createHistoryDataMap(
-            historyId,
-            createHistoryItem(FAILED, 1, 2)
+                historyId,
+                createHistoryItem(FAILED, 1, 2)
         );
 
         extra.put(HISTORY_BLOCK_NAME, historyDataMap);
         TestResult testResult = createTestResult(Status.PASSED, historyId, 100, 101);
-        new HistoryPlugin().getData(singletonList(
-            createLaunchResults(extra, testResult)
-        ));
+        new HistoryPlugin().getData(
+                singletonList(
+                        createLaunchResults(extra, testResult)
+                )
+        );
         assertThat(testResult.isNewFailed()).isFalse();
         assertThat(testResult.isFlaky()).isFalse();
         assertThat(testResult.isNewPassed()).isTrue();
@@ -131,11 +139,12 @@ class HistoryPluginTest {
         extra1.put(HISTORY_BLOCK_NAME, historyDataMap);
         extra2.put(HISTORY_BLOCK_NAME, copyHistoryData(historyDataMap));
 
-
-        Map<String, HistoryData> data = new HistoryPlugin().getData(asList(
-                createLaunchResults(extra1, createTestResult(PASSED, historyId1, 3, 4)),
-                createLaunchResults(extra2, createTestResult(PASSED, historyId2, 5, 6))
-        ));
+        Map<String, HistoryData> data = new HistoryPlugin().getData(
+                asList(
+                        createLaunchResults(extra1, createTestResult(PASSED, historyId1, 3, 4)),
+                        createLaunchResults(extra2, createTestResult(PASSED, historyId2, 5, 6))
+                )
+        );
 
         assertThat(data).containsKeys(historyId1, historyId2);
         assertThat(data.get(historyId1).getItems()).hasSize(2);

@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2016-2026 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -19,8 +19,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import io.qameta.allure.entity.Statistic;
-import lombok.Data;
-import lombok.experimental.Accessors;
 
 import javax.xml.bind.annotation.XmlElement;
 import java.io.Serializable;
@@ -28,16 +26,16 @@ import java.io.Serializable;
 /**
  * @author charlie (Dmitry Baev).
  */
-@Data
-@Accessors(chain = true)
 public class HistoryTrendItem implements Serializable {
-
     private static final long serialVersionUID = 1L;
-
     @JsonProperty("data")
     @XmlElement(required = true)
     protected Statistic data;
-    @XmlElement(required = true, type = Long.class, nillable = true)
+    @XmlElement(
+            required = true,
+            type = Long.class,
+            nillable = true
+    )
     protected Long buildOrder;
     @XmlElement(required = true)
     protected String reportUrl;
@@ -52,6 +50,54 @@ public class HistoryTrendItem implements Serializable {
     @JsonSetter("statistic")
     public HistoryTrendItem setStatistic(final Statistic statistic) {
         this.data = statistic;
+        return this;
+    }
+
+    public Statistic getData() {
+        return this.data;
+    }
+
+    public Long getBuildOrder() {
+        return this.buildOrder;
+    }
+
+    public String getReportUrl() {
+        return this.reportUrl;
+    }
+
+    public String getReportName() {
+        return this.reportName;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public HistoryTrendItem setData(final Statistic data) {
+        this.data = data;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public HistoryTrendItem setBuildOrder(final Long buildOrder) {
+        this.buildOrder = buildOrder;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public HistoryTrendItem setReportUrl(final String reportUrl) {
+        this.reportUrl = reportUrl;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public HistoryTrendItem setReportName(final String reportName) {
+        this.reportName = reportName;
         return this;
     }
 }

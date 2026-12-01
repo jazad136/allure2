@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2016-2026 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -112,8 +112,10 @@ class HistoryTrendPluginTest {
 
         assertThat(captor.getValue())
                 .hasSize(4)
-                .extracting(HistoryTrendItem::getBuildOrder,
-                        HistoryTrendItem::getReportName, HistoryTrendItem::getReportUrl)
+                .extracting(
+                        HistoryTrendItem::getBuildOrder,
+                        HistoryTrendItem::getReportName, HistoryTrendItem::getReportUrl
+                )
                 .containsExactly(
                         Tuple.tuple(7L, "some", "some/report#7"),
                         Tuple.tuple(6L, "some", "some/report#6"),
@@ -152,7 +154,6 @@ class HistoryTrendPluginTest {
         final ReportStorage reportStorage = mock();
         aggregator.aggregate(configuration, Collections.emptyList(), reportStorage);
 
-
         final ArgumentCaptor<List<HistoryTrendItem>> captor = ArgumentCaptor.captor();
         verify(reportStorage, times(1)).addDataJson(eq("history/history-trend.json"), captor.capture());
 
@@ -164,8 +165,10 @@ class HistoryTrendPluginTest {
 
         assertThat(captor.getValue())
                 .hasSize(1)
-                .extracting(HistoryTrendItem::getBuildOrder,
-                        HistoryTrendItem::getReportName, HistoryTrendItem::getReportUrl)
+                .extracting(
+                        HistoryTrendItem::getBuildOrder,
+                        HistoryTrendItem::getReportName, HistoryTrendItem::getReportUrl
+                )
                 .containsExactly(Tuple.tuple(null, null, null));
 
     }
@@ -173,12 +176,14 @@ class HistoryTrendPluginTest {
     @Test
     void shouldGetData() {
         final List<HistoryTrendItem> history = randomHistoryTrendItems();
-        final List<HistoryTrendItem> data = HistoryTrendPlugin.getData(createSingleLaunchResults(
-                singletonMap(HISTORY_TREND_BLOCK_NAME, history),
-                randomTestResult().setStatus(Status.PASSED),
-                randomTestResult().setStatus(Status.FAILED),
-                randomTestResult().setStatus(Status.FAILED)
-        ));
+        final List<HistoryTrendItem> data = HistoryTrendPlugin.getData(
+                createSingleLaunchResults(
+                        singletonMap(HISTORY_TREND_BLOCK_NAME, history),
+                        randomTestResult().setStatus(Status.PASSED),
+                        randomTestResult().setStatus(Status.FAILED),
+                        randomTestResult().setStatus(Status.FAILED)
+                )
+        );
 
         assertThat(data)
                 .hasSize(1 + history.size())
@@ -206,12 +211,14 @@ class HistoryTrendPluginTest {
         extra2.put(EXECUTORS_BLOCK_NAME, new ExecutorInfo().setBuildOrder(7L));
 
         final List<LaunchResults> launchResults = Arrays.asList(
-                createLaunchResults(extra1,
+                createLaunchResults(
+                        extra1,
                         randomTestResult().setStatus(Status.PASSED),
                         randomTestResult().setStatus(Status.FAILED),
                         randomTestResult().setStatus(Status.FAILED)
                 ),
-                createLaunchResults(extra2,
+                createLaunchResults(
+                        extra2,
                         randomTestResult().setStatus(Status.PASSED),
                         randomTestResult().setStatus(Status.FAILED),
                         randomTestResult().setStatus(Status.FAILED)
@@ -237,12 +244,14 @@ class HistoryTrendPluginTest {
         extra.put(EXECUTORS_BLOCK_NAME, new ExecutorInfo().setBuildOrder(null));
 
         final List<LaunchResults> launchResults = Arrays.asList(
-                createLaunchResults(extra,
+                createLaunchResults(
+                        extra,
                         randomTestResult().setStatus(Status.PASSED),
                         randomTestResult().setStatus(Status.FAILED),
                         randomTestResult().setStatus(Status.FAILED)
                 ),
-                createLaunchResults(extra,
+                createLaunchResults(
+                        extra,
                         randomTestResult().setStatus(Status.PASSED),
                         randomTestResult().setStatus(Status.FAILED),
                         randomTestResult().setStatus(Status.FAILED)

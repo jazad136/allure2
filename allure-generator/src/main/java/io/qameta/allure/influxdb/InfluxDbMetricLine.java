@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2016-2026 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -16,20 +16,14 @@
 package io.qameta.allure.influxdb;
 
 import io.qameta.allure.metric.MetricLine;
-import lombok.Data;
-import lombok.experimental.Accessors;
 
 import java.io.Serializable;
 
 /**
  * @author charlie (Dmitry Baev).
  */
-@Data
-@Accessors(chain = true)
 public class InfluxDbMetricLine implements MetricLine, Serializable {
-
     private static final long serialVersionUID = 1L;
-
     private final String name;
     private final String key;
     private final String value;
@@ -37,15 +31,33 @@ public class InfluxDbMetricLine implements MetricLine, Serializable {
 
     @Override
     public String asString() {
-        return String.format("%s %s=%s %d",
-                getName(),
-                normalize(getKey()),
-                getValue(),
-                getTimestamp()
-        );
+        return String.format("%s %s=%s %d", getName(), normalize(getKey()), getValue(), getTimestamp());
     }
 
     public static String normalize(final String string) {
         return string.toLowerCase().replaceAll("\\s+", "_");
+    }
+
+    public InfluxDbMetricLine(final String name, final String key, final String value, final long timestamp) {
+        this.name = name;
+        this.key = key;
+        this.value = value;
+        this.timestamp = timestamp;
+    }
+
+    public String getName() {
+        return this.name;
+    }
+
+    public String getKey() {
+        return this.key;
+    }
+
+    public String getValue() {
+        return this.value;
+    }
+
+    public long getTimestamp() {
+        return this.timestamp;
     }
 }

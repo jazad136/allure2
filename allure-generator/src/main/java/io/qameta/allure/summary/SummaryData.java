@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2016-2026 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -17,8 +17,6 @@ package io.qameta.allure.summary;
 
 import io.qameta.allure.entity.GroupTime;
 import io.qameta.allure.entity.Statistic;
-import lombok.Data;
-import lombok.experimental.Accessors;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -27,15 +25,58 @@ import java.util.List;
 /**
  * @author charlie (Dmitry Baev).
  */
-@Data
-@Accessors(chain = true)
 public class SummaryData implements Serializable {
-
     private static final long serialVersionUID = 1L;
-
     protected String reportName;
     protected List<String> testRuns = new ArrayList<>();
     protected Statistic statistic = new Statistic();
     protected GroupTime time = new GroupTime();
 
+    public String getReportName() {
+        return this.reportName;
+    }
+
+    public List<String> getTestRuns() {
+        return this.testRuns;
+    }
+
+    public Statistic getStatistic() {
+        return this.statistic;
+    }
+
+    public GroupTime getTime() {
+        return this.time;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public SummaryData setReportName(final String reportName) {
+        this.reportName = reportName;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public SummaryData setTestRuns(final List<String> testRuns) {
+        this.testRuns = testRuns;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public SummaryData setStatistic(final Statistic statistic) {
+        this.statistic = statistic;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public SummaryData setTime(final GroupTime time) {
+        this.time = time;
+        return this;
+    }
 }

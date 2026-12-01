@@ -1,5 +1,5 @@
 /*
- *  Copyright 2016-2024 Qameta Software Inc
+ *  Copyright 2016-2026 Qameta Software Inc
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -15,17 +15,39 @@
  */
 package io.qameta.allure.ga;
 
-import lombok.Data;
-import lombok.experimental.Accessors;
-
 /**
  * @author charlie (Dmitry Baev).
  */
-@Data
-@Accessors(chain = true)
 public class GaEvent {
-
     private String name;
     private Object params;
 
+    public String getName() {
+        return this.name;
+    }
+
+    public Object getParams() {
+        return this.params;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public GaEvent setName(final String name) {
+        this.name = name;
+        return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public GaEvent setParams(final Object params) {
+        this.params = params;
+        return this;
+    }
+
+    @Override
+    public String toString() {
+        return "GaEvent(name=" + this.getName() + ", params=" + this.getParams() + ")";
+    }
 }
