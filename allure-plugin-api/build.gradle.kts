@@ -3,7 +3,7 @@ plugins {
     id("io.qameta.allure")
 }
 
-description = "Allure Plugin Api"
+description = "Allure 2.33.0 Plugin Api"
 
 allure {
     version.set("2.34.0")
