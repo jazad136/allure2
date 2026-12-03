@@ -33,6 +33,8 @@ public class Category implements Serializable {
     protected String traceRegex;
     protected List<Status> matchedStatuses = new ArrayList<>();
     protected Boolean flaky;
+    protected String groupByLabel;
+    protected List<String> groupByLabelValue;
 
     public String getName() {
         return this.name;
@@ -118,9 +120,28 @@ public class Category implements Serializable {
         return this;
     }
 
+    public String getGroupByLabel() { 
+        return this.groupByLabel;
+    }
+    public Category setGroupByLabel(String value) { 
+        this.groupByLabel = value;
+        return this;
+    }
+    
+    public List<String> getGroupByLabelValue() {
+        return this.groupByLabelValue;
+    }
+    public Category setGroupByLabelValue(List<String> value) { 
+        this.groupByLabelValue = value;
+        return this;
+    }
     @Override
     public String toString() {
         return "Category(name=" + this.getName() + ", description=" + this.getDescription() + ", descriptionHtml=" + this.getDescriptionHtml() + ", messageRegex="
-                + this.getMessageRegex() + ", traceRegex=" + this.getTraceRegex() + ", matchedStatuses=" + this.getMatchedStatuses() + ", flaky=" + this.getFlaky() + ")";
+                + this.getMessageRegex() + ", traceRegex=" + this.getTraceRegex() + ", matchedStatuses=" + this.getMatchedStatuses() + ", flaky=" + this.getFlaky() 
+                + ", groupByLabel=" + this.groupByLabel 
+                + ")";
     }
+
+    
 }
