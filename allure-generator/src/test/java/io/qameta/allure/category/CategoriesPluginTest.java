@@ -155,6 +155,39 @@ class CategoriesPluginTest {
     }
 
     @Test
+    void shouldCreateTreeForNewCategories() {
+        CategoriesPluginTestHelper helper = new CategoriesPluginTestHelper();
+        TestResult first = helper.first; // acquire-to-dispose
+        TestResult second = helper.second; // bill-to-collect
+        TestResult third = helper.third; // acquire-to-dispose
+        TestResult other = helper.other; // budget-formulation-to-execution
+        first.addExtraBlock(CATEGORIES, singletonList(new Category().setName("C1")));
+        second.addExtraBlock(CATEGORIES, singletonList(new Category().setName("C2")));
+        third.addExtraBlock(CATEGORIES, singletonList(new Category().setName("C1")));
+        other.addExtraBlock(CATEGORIES, singletonList(new Category().setName("C3")));
+
+        final List<LaunchResults> launchResults = createSingleLaunchResults(first, second, third, other);
+        final Tree<TestResult> tree = CategoriesPlugin.getData(launchResults);
+        assertThat(tree.getChildren())
+                .hasSize(3)
+                .extracting(TreeNode::getName)
+                .containsExactlyInAnyOrder("C1", "C2", "C3");
+
+        assertThat(tree.getChildren())
+                .filteredOn("name", "C1")
+                .flatExtracting("children")
+                .extracting("name")
+                .containsExactlyInAnyOrder("acquire-to-dispose");
+
+        assertThat(tree.getChildren())
+                .filteredOn("name", "C1")
+                .flatExtracting("children")
+                .flatExtracting("children")
+                .extracting("name")
+                .containsExactlyInAnyOrder("first", "third");
+    }
+    
+    @Test
     void shouldWork() {
         final Configuration configuration = ConfigurationBuilder.bundled().build();
 
