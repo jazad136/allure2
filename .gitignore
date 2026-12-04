@@ -1,4 +1,7 @@
 #SADDLER
+lombok*.jar
+*.log
+jar-build/
 bin/
 allure-commandline/allure-history
 allure-commandline/allure-report
