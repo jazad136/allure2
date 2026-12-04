@@ -90,4 +90,10 @@ public abstract class AbstractTree<T, S extends TreeGroup, U extends TreeLeaf> i
 
     protected abstract Class<S> getRootType();
 
+    public TreeClassifier<T> getTreeClassifier() { return treeClassifier; }
+
+    public TreeGroupFactory<T, S> getGroupFactory() { return groupFactory; }
+
+    public TreeLeafFactory<T, S, U> getLeafFactory() { return leafFactory; }
+    
 }

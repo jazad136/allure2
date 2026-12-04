@@ -55,6 +55,7 @@ import java.util.stream.Collectors;
 
 import static io.qameta.allure.entity.Statistic.comparator;
 import static io.qameta.allure.entity.TestResult.comparingByTimeAsc;
+import io.qameta.allure.tree.AbstractTree;
 import static io.qameta.allure.tree.TreeUtils.calculateStatisticByLeafs;
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
@@ -72,6 +73,8 @@ import java.util.Optional;
 )
 public class CategoriesPlugin extends CompositeAggregator2 implements Reader {
 
+    public static final String TESTER_LABEL_NAME = "tester";
+    public static final String VALUE_STREAM_LABEL_NAME = "acctValueStream";
     public static final String CATEGORIES = "categories";
 
     public static final Category FAILED_TESTS = new Category().setName("Product defects");
@@ -116,6 +119,7 @@ public class CategoriesPlugin extends CompositeAggregator2 implements Reader {
     /* default */ static Tree<TestResult> getData(final List<LaunchResults> launchResults) {
 
         // @formatter:off
+//        final Tree<TestResult> categories = new TestResultTree(CATEGORIES, CategoriesPlugin::groupByCategories);
         final Tree<TestResult> categories = new TestResultTree(CATEGORIES, CategoriesPlugin::groupByCategories);
         // @formatter:on
 
@@ -151,8 +155,8 @@ public class CategoriesPlugin extends CompositeAggregator2 implements Reader {
                 final List<Category> resultCategories = result.getExtraBlock(CATEGORIES, new ArrayList<>());
                 categories.stream()
                         .filter(category -> matches(result, category))
-                        .findFirst()
-                        .ifPresent(resultCategories::add);
+//                        .forEach(resultCategories::add); // if we want multiple categories
+                        .findFirst().ifPresent(resultCategories::add); // if we want a single category
                 if (resultCategories.isEmpty()) {
                     addDefaultValueStreamCategories(result, resultCategories);
                 }
@@ -162,9 +166,9 @@ public class CategoriesPlugin extends CompositeAggregator2 implements Reader {
     
     private static void addDefaultValueStreamCategories(final TestResult result, final List<Category> categories) {
         for(Label label : result.getLabels()) { 
-            if("acctValueStream".equalsIgnoreCase(label.getName())) { 
+            if(VALUE_STREAM_LABEL_NAME.equalsIgnoreCase(label.getName())) { 
                 categories.add(new Category().setName("By Accounting Value Stream")
-                        .setGroupByLabel("acctValueStream")
+                        .setGroupByLabel(VALUE_STREAM_LABEL_NAME)
                         .setGroupByLabelValue(Arrays.asList(label.getValue())));
             }
         }
@@ -185,18 +189,29 @@ public class CategoriesPlugin extends CompositeAggregator2 implements Reader {
                 .map(Category::getName)
                 .collect(Collectors.toSet());
         final TreeLayer categoriesLayer = new DefaultTreeLayer(categories);
-        final TreeLayer valueStreamLayer = new DefaultTreeLayer(getValueStreamCategoryHeader(testResult));
-        return Arrays.asList(categoriesLayer, valueStreamLayer);
+        final TreeLayer valueStreamLayer = new DefaultTreeLayer(getValueStreamCategoryHeader(testResult));        
+        final TreeLayer testerLayer = new DefaultTreeLayer(getTesterLayer(testResult));
+//        CategoriesTestResultTree x;
+//        TestResultTree y;
+//        AbstractTree z;
+        return Arrays.asList(categoriesLayer, testerLayer, valueStreamLayer);
+//        return Arrays.asList(categoriesLayer, testerLayer);
     }
 
-    static String getValueStreamCategoryHeader(TestResult testResult) { 
-        Optional<Label> vStreamLabel = testResult.getLabels().stream()
-                .filter(lbl -> "acctValueStream".equals(lbl.getName()))
+    private static String resultLabelValue(String targetLabelName, TestResult testResult) {
+        Optional<Label> targetLabel = testResult.getLabels().stream()
+                .filter(lbl -> targetLabelName.equals(lbl.getName()))
                 .findFirst();
-        if(vStreamLabel.isPresent())
-            return vStreamLabel.get().getValue();
-        else
-            return "No Accounting Value Stream";
+        return targetLabel.isPresent() ? targetLabel.get().getValue() : "";
+    }
+    static String getTesterLayer(TestResult testResult) { 
+        String labelValue = resultLabelValue(TESTER_LABEL_NAME, testResult);
+        return !labelValue.isEmpty() ? labelValue : "No Tester Label";
+        
+    }
+    static String getValueStreamCategoryHeader(TestResult testResult) { 
+        String labelValue = resultLabelValue(VALUE_STREAM_LABEL_NAME, testResult);
+        return !labelValue.isEmpty() ? labelValue : "No Accounting Value Stream";
     }
     public static boolean matches(final TestResult result, final Category category) {
         final boolean matchesStatus = category.getMatchedStatuses().isEmpty()
@@ -213,7 +228,7 @@ public class CategoriesPlugin extends CompositeAggregator2 implements Reader {
         // also find by group by label.
         final boolean matchesGroupBy = isNull(category.getGroupByLabel())
 //            || !result.findAllLabels(category.getGroupByLabel()).isEmpty();
-            || !someLabelMatches(result.getLabels(), category.getGroupByLabel(), category.getGroupByLabelValue());
+            || someLabelMatches(result.getLabels(), category.getGroupByLabel(), category.getGroupByLabelValue());
         
         return matchesStatus && matchesMessage && matchesTrace && matchesFlaky && matchesGroupBy;
 //        return matchesStatus && matchesMessage && matchesTrace && matchesFlaky;
