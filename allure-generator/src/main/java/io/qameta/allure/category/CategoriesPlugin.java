@@ -191,11 +191,12 @@ public class CategoriesPlugin extends CompositeAggregator2 implements Reader {
         final TreeLayer categoriesLayer = new DefaultTreeLayer(categories);
         final TreeLayer valueStreamLayer = new DefaultTreeLayer(getValueStreamCategoryHeader(testResult));        
         final TreeLayer testerLayer = new DefaultTreeLayer(getTesterLayer(testResult));
-//        CategoriesTestResultTree x;
-//        TestResultTree y;
-//        AbstractTree z;
-        return Arrays.asList(categoriesLayer, testerLayer, valueStreamLayer);
+        CategoriesTestResultTree x;
+        TestResultTree y;
+        AbstractTree z;
+//        return Arrays.asList(categoriesLayer, testerLayer, valueStreamLayer);
 //        return Arrays.asList(categoriesLayer, testerLayer);
+        return Arrays.asList(categoriesLayer, valueStreamLayer);
     }
 
     private static String resultLabelValue(String targetLabelName, TestResult testResult) {
